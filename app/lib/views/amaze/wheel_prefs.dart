@@ -83,6 +83,28 @@ Future<void> saveToolWheelLayout(ToolWheelLayout layout) async {
   await prefs.setDouble(_yKey, position.dy);
 }
 
+/// A change made in Settings → Wheel; [reset] puts the wheel back in its
+/// default place.
+typedef ToolWheelSettingsChange = ({ToolWheelLayout layout, bool reset});
+
+/// The last change made in Settings → Wheel, so an open editor applies it
+/// right away.
+final toolWheelSettingsChanges = ValueNotifier<ToolWheelSettingsChange?>(null);
+
+/// Saves a layout chosen in Settings → Wheel and tells an open editor.
+Future<void> applyToolWheelSettings(
+  ToolWheelLayout layout, {
+  bool reset = false,
+}) async {
+  if (reset) {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_xKey);
+    await prefs.remove(_yKey);
+  }
+  await saveToolWheelLayout(layout);
+  toolWheelSettingsChanges.value = (layout: layout, reset: reset);
+}
+
 const _toolOptionsKey = 'amaze.shell.toolOptions';
 const _zoomKey = 'amaze.shell.zoom';
 

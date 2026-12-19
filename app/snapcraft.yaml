@@ -1,28 +1,28 @@
-name: butterfly
+name: linewild
 grade: stable
-adopt-info: butterfly
-icon: linux/debian/usr/share/icons/hicolor/256x256/apps/dev.linwood.butterfly.png
+adopt-info: linewild
+icon: linux/debian/usr/share/icons/hicolor/256x256/apps/io.github.owuorbruce.linewild.png
 base: core24
 confinement: strict
 compression: lzo
-title: 'Linwood Butterfly' #For future, if changes needed, it can be easily done from here
-issues: https://github.com/LinwoodDev/Butterfly/issues #for metadata
-website: https://github.com/LinwoodDev/Butterfly #for metadata in gnome-software, kde-discover
+title: 'Linewild'
+issues: https://github.com/owuorbruce/Concepts-Clone/issues
+website: https://github.com/owuorbruce/Concepts-Clone
 license: AGPL-3.0 #for metadata
 platforms:
   amd64:
   arm64:
 apps:
-  butterfly:
-    command: butterfly
+  linewild:
+    command: linewild
     extensions: [gnome]
     plugs:
       - home
       - network
       - optical-drive
       - removable-media
-    common-id: dev.linwood.butterfly
-    desktop: meta/gui/butterfly.desktop
+    common-id: io.github.owuorbruce.linewild
+    desktop: meta/gui/linewild.desktop
 
 parts:
   flutter-git:
@@ -49,7 +49,7 @@ parts:
       - ninja-build
       - unzip
     override-prime: ''
-  butterfly:
+  linewild:
     after: [ flutter-git ]
     plugin: nil
     #plugin: flutter
@@ -72,20 +72,20 @@ parts:
       cd "$CRAFT_PART_SRC_WORK/app"
       flutter pub get
       flutter build linux --release --verbose --target lib/main.dart
-      bundle_dir=$(find build/linux -type f -path '*/release/bundle/butterfly' -printf '%h\n' -quit)
+      bundle_dir=$(find build/linux -type f -path '*/release/bundle/linewild' -printf '%h\n' -quit)
       if [ -z "$bundle_dir" ]; then
         echo "Flutter Linux bundle was not found under $(pwd)/build/linux" >&2
         exit 1
       fi
       cp -a "$bundle_dir"/. "$CRAFT_PART_INSTALL/"
       mkdir -p "$CRAFT_PART_INSTALL/metainfo"
-      cp -a linux/debian/usr/share/metainfo/dev.linwood.butterfly.appdata.xml "$CRAFT_PART_INSTALL/metainfo/"
+      cp -a linux/debian/usr/share/metainfo/io.github.owuorbruce.linewild.metainfo.xml "$CRAFT_PART_INSTALL/metainfo/"
       mkdir -p "$CRAFT_PART_INSTALL/meta/gui"
-      cp -a linux/debian/usr/share/applications/dev.linwood.butterfly.desktop "$CRAFT_PART_INSTALL/meta/gui/butterfly.desktop"
+      cp -a linux/debian/usr/share/applications/io.github.owuorbruce.linewild.desktop "$CRAFT_PART_INSTALL/meta/gui/linewild.desktop"
       mkdir -p "$CRAFT_PART_INSTALL/usr/share/icons"
       cp -a linux/debian/usr/share/icons/hicolor "$CRAFT_PART_INSTALL/usr/share/icons/"
     stage-packages:
       - libsecret-1-0
       - libjsoncpp25
-    parse-info: [ metainfo/dev.linwood.butterfly.appdata.xml ]
+    parse-info: [ metainfo/io.github.owuorbruce.linewild.metainfo.xml ]
   

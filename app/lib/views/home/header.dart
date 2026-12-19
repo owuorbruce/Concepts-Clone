@@ -129,9 +129,7 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
                     horizontal: 32,
                     vertical: 20,
                   ),
-                  textStyle: const TextStyle(fontSize: 20),
-                  backgroundColor: colorScheme.onPrimary,
-                  foregroundColor: colorScheme.primary,
+                  textStyle: const TextStyle(fontSize: 18),
                 ),
                 child: Text(AppLocalizations.of(context).whatsNew),
               )
@@ -142,9 +140,7 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
                     horizontal: 32,
                     vertical: 20,
                   ),
-                  textStyle: const TextStyle(fontSize: 20),
-                  foregroundColor: colorScheme.onPrimary,
-                  side: BorderSide(color: colorScheme.onPrimary),
+                  textStyle: const TextStyle(fontSize: 18),
                 ),
                 child: Text(AppLocalizations.of(context).whatsNew),
               ),
@@ -153,7 +149,7 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
             height: 0,
             child: PhosphorIcon(
               PhosphorIconsLight.caretUp,
-              color: colorScheme.onPrimary,
+              color: colorScheme.primary,
             ),
           ),
       ],
@@ -172,13 +168,13 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
               Text(
                 AppLocalizations.of(context).welcome(applicationVersionName),
                 style: TextTheme.of(context).titleLarge
-                    ?.copyWith(color: colorScheme.onSecondary),
+                    ?.copyWith(color: colorScheme.onSurface),
                 overflow: .clip,
               ),
               Text(
                 AppLocalizations.of(context).welcomeContent,
                 style: TextTheme.of(context).bodySmall
-                    ?.copyWith(color: colorScheme.onSecondary),
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -199,22 +195,12 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
         );
       },
     );
-    final card = Material(
-      elevation: 10,
-      borderRadius: const BorderRadius.all(Radius.circular(24)),
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(24)),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [colorScheme.secondary, colorScheme.primary],
-            stops: const [0.2, 0.8],
-          ),
-        ),
-        child: innerCard,
-      ),
+    // A quiet Linewild panel: no gradient, no glow.
+    final card = LwPanel(
+      radius: LwRadii.panel,
+      color: colorScheme.surfaceContainerLow,
+      padding: const EdgeInsets.all(LwSpace.xl),
+      child: innerCard,
     );
     final child = widget.isDesktop
         ? Row(

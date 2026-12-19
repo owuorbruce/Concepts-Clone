@@ -399,6 +399,23 @@ void main() {
     await capture(tester, 'landscape');
   });
 
+  testWidgets('on a short screen every dock button stays in view', (
+    tester,
+  ) async {
+    setScreen(tester, const Size(1024, 600));
+    await openEditor(tester);
+    expect(find.byType(AmazeDock), findsOneWidget);
+    final last = tester.getRect(
+      find.byKey(const ValueKey('amaze-dock-labels')),
+    );
+    final first = tester.getRect(find.byKey(_layers));
+    expect(first.top, greaterThanOrEqualTo(0));
+    expect(last.bottom, lessThanOrEqualTo(600));
+    // The compact buttons keep a usable touch target.
+    expect(last.height, greaterThanOrEqualTo(40));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('portrait tablets keep the wheel on screen', (tester) async {
     setScreen(tester, const Size(800, 1280));
     final editor = await openEditor(tester);

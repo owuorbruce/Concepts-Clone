@@ -12,6 +12,7 @@ import 'package:butterfly/src/generated/i18n/app_localizations.dart';
 import 'package:butterfly/theme.dart';
 import 'package:butterfly/views/amaze/icons.dart';
 import 'package:butterfly/views/amaze/library.dart';
+import 'package:butterfly/views/amaze/test_pad.dart';
 import 'package:butterfly/views/amaze/shell.dart';
 import 'package:butterfly/views/amaze/tool_preview.dart';
 import 'package:butterfly/views/amaze/tool_slots.dart';
@@ -268,7 +269,7 @@ void main() {
       find.byKey(const ValueKey('amaze-brush-library')),
     );
     final size = tester.getSize(strip);
-    expect(size.height, 72);
+    expect(size.height, 140);
     expect(size.width, greaterThan(library.width - 40));
     expect(
       find.descendant(
@@ -294,14 +295,14 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final (slot, kind) in [
-      (slotOf<EraserTool>(), ToolPreviewKind.eraser),
-      (slotOf<SelectTool>(), ToolPreviewKind.lasso),
+      (slotOf<EraserTool>(), PadKind.eraser),
+      (slotOf<SelectTool>(), PadKind.select),
     ]) {
       await openLibrary(tester, slot);
-      final preview = tester.widget<ToolStripPreview>(
-        find.descendant(of: strip, matching: find.byType(ToolStripPreview)),
+      final pad = tester.state<LibraryTestPadState>(
+        find.descendant(of: strip, matching: find.byType(LibraryTestPad)),
       );
-      expect(preview.kind, kind);
+      expect(pad.kind, kind);
       await tester.tap(find.byKey(const ValueKey('amaze-library-close')));
       await tester.pumpAndSettle();
     }
@@ -627,6 +628,50 @@ void main() {
     expect(tool.id, id);
     expect(tool.displayIcon, 'amaze.${pack.name}');
     expect(libraryEntryOf(tool), pack);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('drawing in the strip adds no document event, and a new '
+      'selection clears it', (tester) async {
+    await tester.runAsync(loadBrushRegistry);
+    setScreen(tester, tall);
+    await openEditor(tester);
+    await openLibrary(tester, slotOf<PenTool>());
+    final bloc = observer.bloc!;
+    final before = bloc.state;
+    final canUndo = bloc.canUndo;
+
+    final pad = find.byKey(const ValueKey('amaze-library-pad'));
+    final start = tester.getCenter(pad) - const Offset(60, 0);
+    final gesture = await tester.startGesture(start);
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(start + Offset(i * 12.0, (i % 3) * 6.0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final state = tester.state<LibraryTestPadState>(
+      find.byType(LibraryTestPad),
+    );
+    expect(state.strokes, isNotEmpty);
+    expect(state.strokes.single.points.length, greaterThan(5));
+    expect(identical(bloc.state, before), isTrue);
+    expect(bloc.canUndo, canUndo);
+    expect(
+      find.byKey(const ValueKey('amaze-library-pad-clear')),
+      findsOneWidget,
+    );
+
+    final marker = find.byKey(const ValueKey(('amaze-library-item', 'marker')));
+    await tester.ensureVisible(marker);
+    await tester.tap(marker);
+    await tester.pumpAndSettle();
+    expect(
+      tester.state<LibraryTestPadState>(find.byType(LibraryTestPad)).strokes,
+      isEmpty,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(minutes: 1));
   });

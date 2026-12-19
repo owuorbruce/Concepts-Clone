@@ -31,6 +31,12 @@ Future<void> setup({required bool nativeTitleBar}) async {
 void setupLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks([
+      'Inter',
+    ], await rootBundle.loadString('fonts/Inter-LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Space Grotesk',
+    ], await rootBundle.loadString('fonts/SpaceGrotesk-LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks([
       'Comfortaa',
     ], await rootBundle.loadString('fonts/Comfortaa-LICENSE.txt'));
     yield LicenseEntryWithLineBreaks([

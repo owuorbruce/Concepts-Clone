@@ -7,7 +7,15 @@ import 'package:butterfly/dialogs/template.dart';
 import 'package:butterfly/models/defaults.dart';
 import 'package:butterfly/settings/home.dart';
 import 'package:butterfly/views/files/card.dart';
+
+import 'dart:typed_data';
+
 import 'package:butterfly/views/files/recent.dart';
+import 'package:butterfly/dialogs/file_system/move.dart';
+import 'package:butterfly/services/recently_deleted.dart';
+import 'package:butterfly/theme/components/components.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +30,8 @@ import '../files/view.dart';
 
 part 'start.dart';
 part 'header.dart';
+part 'gallery.dart';
+part 'sidebar.dart';
 
 class HomePage extends StatefulWidget {
   final AssetLocation? selectedAsset;
@@ -34,15 +44,57 @@ class HomePage extends StatefulWidget {
 
 enum _MobileTab { home, files, settings }
 
+enum _HomeSection { drawings, folders, templates, deleted }
+
 class _HomePageState extends State<HomePage> {
   final GlobalKey<FilesViewState> _filesViewKey = GlobalKey();
+  final GlobalKey<DrawingGalleryState> _galleryKey = GlobalKey();
   ExternalStorage? _remote;
   _MobileTab _tab = _MobileTab.home;
+  _HomeSection _section = _HomeSection.drawings;
+
+  /// Recently deleted is purged once per app start.
+  static bool _purged = false;
 
   @override
   void initState() {
     super.initState();
     _remote = context.read<SettingsCubit>().state.getDefaultRemote();
+    if (!_purged) {
+      _purged = true;
+      final documents = context.read<ButterflyFileSystem>().buildDocumentSystem(
+        null,
+      );
+      RecentlyDeletedStore(DocumentTrashBackend(documents))
+          .purgeExpired()
+          .catchError((_) => 0);
+    }
+  }
+
+  void _reloadAll() {
+    setState(() {
+      _filesViewKey.currentState?.reloadFileSystem();
+      _galleryKey.currentState?.reload();
+    });
+  }
+
+  void _pushSection(BuildContext context, _HomeSection section) {
+    final quickstart = _QuickstartHomeView(
+      remote: _remote,
+      isMobile: true,
+      onReload: _reloadAll,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(),
+          body: switch (section) {
+            _HomeSection.templates => ListView(children: [quickstart]),
+            _ => const RecentlyDeletedView(),
+          },
+        ),
+      ),
+    );
   }
 
   void updateRemote(ExternalStorage? remote) {
@@ -82,7 +134,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     )
-                  : Text(applicationName),
+                  : const LwWordmark(size: 18),
               onlyShowOnDesktop: showBanner && isDesktop,
               actions: [
                 if (isMobile || !showBanner) ...[
@@ -114,32 +166,122 @@ class _HomePageState extends State<HomePage> {
                 ],
               ],
             );
+            final loc = AppLocalizations.of(context);
+            final quickstart = _QuickstartHomeView(
+              remote: _remote,
+              isMobile: isMobile,
+              onReload: _reloadAll,
+            );
+            final galleryMenu = <LwMenuItem>[
+              LwMenuItem(
+                label: loc.templates,
+                icon: const PhosphorIcon(PhosphorIconsLight.squaresFour),
+                onPressed: () => isMobile
+                    ? _pushSection(context, _HomeSection.templates)
+                    : setState(() => _section = _HomeSection.templates),
+              ),
+              LwMenuItem(
+                label: loc.linewildFolders,
+                icon: const PhosphorIcon(PhosphorIconsLight.folder),
+                onPressed: () => setState(() {
+                  _section = _HomeSection.folders;
+                  _tab = _MobileTab.files;
+                }),
+              ),
+              LwMenuItem(
+                label: loc.linewildRecentlyDeleted,
+                icon: const PhosphorIcon(PhosphorIconsLight.trash),
+                onPressed: () => isMobile
+                    ? _pushSection(context, _HomeSection.deleted)
+                    : setState(() => _section = _HomeSection.deleted),
+              ),
+            ];
+            final filesView = FilesView(
+              activeAsset: widget.selectedAsset,
+              remote: _remote,
+              isMobile: isMobile,
+              isPage: isMobile,
+              key: _filesViewKey,
+              onRemoteChanged: (value) => updateRemote(value),
+            );
+            final gallery = DrawingGallery(
+              key: _galleryKey,
+              remote: _remote,
+              header: !isMobile
+                  ? _HeaderHomeView(
+                      hasNewerVersion: hasNewerVersion,
+                      isDesktop: isDesktop,
+                      showBanner: showBanner,
+                    )
+                  : null,
+              side: isMobile
+                  ? Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        quickstart,
+                        RecentFilesView(replace: false, asGrid: true),
+                      ],
+                    )
+                  // Desktop: templates and the file browser (import, new
+                  // folder, storage) beside the drawings, without scrolling
+                  // past them.
+                  : Column(
+                      crossAxisAlignment: .stretch,
+                      children: [
+                        quickstart,
+                        const SizedBox(height: LwSpace.xl),
+                        filesView,
+                      ],
+                    ),
+              menuItems: galleryMenu,
+            );
+            if (!isMobile) {
+              final section = switch (_section) {
+                _HomeSection.drawings => gallery,
+                _HomeSection.folders => SingleChildScrollView(
+                  padding: const EdgeInsets.all(LwSpace.l),
+                  child: filesView,
+                ),
+                _HomeSection.templates => SingleChildScrollView(
+                  padding: const EdgeInsets.all(LwSpace.xl),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: quickstart,
+                    ),
+                  ),
+                ),
+                _HomeSection.deleted => const RecentlyDeletedView(),
+              };
+              return Scaffold(
+                appBar: appBar,
+                body: Row(
+                  children: [
+                    _HomeSidebar(
+                      section: _section,
+                      onSelect: (section) => setState(() => _section = section),
+                    ),
+                    Expanded(child: section),
+                  ],
+                ),
+              );
+            }
+            final destinations = [
+              (PhosphorIconsLight.house, PhosphorIconsFill.house, loc.home),
+              (PhosphorIconsLight.folder, PhosphorIconsFill.folder, loc.files),
+              (PhosphorIconsLight.gear, PhosphorIconsFill.gear, loc.settings),
+            ];
             return Scaffold(
-              appBar: isMobile ? null : appBar,
-              bottomNavigationBar: isMobile && !isMobileLandscape
+              bottomNavigationBar: !isMobileLandscape
                   ? NavigationBar(
                       destinations: [
-                        NavigationDestination(
-                          icon: const Icon(PhosphorIconsLight.house),
-                          selectedIcon: const Icon(PhosphorIconsFill.house),
-                          label: AppLocalizations.of(context).home,
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(
-                            PhosphorIconsLight.folder,
-                            textDirection: .ltr,
+                        for (final (icon, selected, label) in destinations)
+                          NavigationDestination(
+                            icon: Icon(icon, textDirection: .ltr),
+                            selectedIcon: Icon(selected, textDirection: .ltr),
+                            label: label,
                           ),
-                          selectedIcon: const Icon(
-                            PhosphorIconsFill.folder,
-                            textDirection: .ltr,
-                          ),
-                          label: AppLocalizations.of(context).files,
-                        ),
-                        NavigationDestination(
-                          icon: const Icon(PhosphorIconsLight.gear),
-                          selectedIcon: const Icon(PhosphorIconsFill.gear),
-                          label: AppLocalizations.of(context).settings,
-                        ),
                       ],
                       onDestinationSelected: (index) {
                         setState(() {
@@ -149,157 +291,43 @@ class _HomePageState extends State<HomePage> {
                       selectedIndex: _tab.index,
                     )
                   : null,
-              body: isMobile
-                  ? Row(
-                      children: [
-                        if (isMobileLandscape) ...[
-                          NavigationRail(
-                            destinations: [
-                              NavigationRailDestination(
-                                icon: const Icon(PhosphorIconsLight.house),
-                                selectedIcon: const Icon(
-                                  PhosphorIconsFill.house,
-                                ),
-                                label: Text(AppLocalizations.of(context).home),
-                              ),
-                              NavigationRailDestination(
-                                icon: const Icon(
-                                  PhosphorIconsLight.folder,
-                                  textDirection: .ltr,
-                                ),
-                                selectedIcon: const Icon(
-                                  PhosphorIconsFill.folder,
-                                  textDirection: .ltr,
-                                ),
-                                label: Text(AppLocalizations.of(context).files),
-                              ),
-                              NavigationRailDestination(
-                                icon: const Icon(PhosphorIconsLight.gear),
-                                selectedIcon: const Icon(
-                                  PhosphorIconsFill.gear,
-                                ),
-                                label: Text(
-                                  AppLocalizations.of(context).settings,
-                                ),
-                              ),
-                            ],
-                            onDestinationSelected: (index) {
-                              setState(() {
-                                _tab = _MobileTab.values[index];
-                              });
-                            },
-                            selectedIndex: _tab.index,
-                            labelType: NavigationRailLabelType.selected,
+              body: Row(
+                children: [
+                  if (isMobileLandscape) ...[
+                    NavigationRail(
+                      destinations: [
+                        for (final (icon, selected, label) in destinations)
+                          NavigationRailDestination(
+                            icon: Icon(icon, textDirection: .ltr),
+                            selectedIcon: Icon(selected, textDirection: .ltr),
+                            label: Text(label),
                           ),
-                          const VerticalDivider(width: 1),
-                        ],
-                        Expanded(
-                          child: DefaultTabController(
-                            length: 1,
-                            child: switch (_tab) {
-                              _MobileTab.home => Scaffold(
-                                appBar: appBar,
-                                body: ListView(
-                                  children: [
-                                    _QuickstartHomeView(
-                                      remote: _remote,
-                                      isMobile: true,
-                                      onReload: () => setState(
-                                        () => _filesViewKey.currentState
-                                            ?.reloadFileSystem(),
-                                      ),
-                                    ),
-                                    RecentFilesView(
-                                      replace: false,
-                                      asGrid: true,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              _MobileTab.files => FilesView(
-                                activeAsset: widget.selectedAsset,
-                                remote: _remote,
-                                isMobile: true,
-                                isPage: true,
-                                key: _filesViewKey,
-                                onRemoteChanged: (value) => updateRemote(value),
-                              ),
-                              _MobileTab.settings => SettingsPage(),
-                            },
-                          ),
-                        ),
                       ],
-                    )
-                  : SingleChildScrollView(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 16),
-                          constraints: const BoxConstraints(maxWidth: 1400),
-                          child: Column(
-                            crossAxisAlignment: .stretch,
-                            children: [
-                              _HeaderHomeView(
-                                hasNewerVersion: hasNewerVersion,
-                                isDesktop: isDesktop,
-                                showBanner: showBanner,
-                              ),
-                              const SizedBox(height: 16),
-                              if (isDesktop)
-                                Row(
-                                  crossAxisAlignment: .start,
-                                  children: [
-                                    Expanded(
-                                      child: FilesView(
-                                        activeAsset: widget.selectedAsset,
-                                        remote: _remote,
-                                        isMobile: false,
-                                        key: _filesViewKey,
-                                        onRemoteChanged: (value) =>
-                                            updateRemote(value),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 16),
-                                    SizedBox(
-                                      width: 350,
-                                      child: _QuickstartHomeView(
-                                        remote: _remote,
-                                        isMobile: false,
-                                        onReload: () => setState(
-                                          () => _filesViewKey.currentState
-                                              ?.reloadFileSystem(),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                Column(
-                                  children: [
-                                    _QuickstartHomeView(
-                                      remote: _remote,
-                                      isMobile: true,
-                                      onReload: () => setState(
-                                        () => _filesViewKey.currentState
-                                            ?.reloadFileSystem(),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 32),
-                                    FilesView(
-                                      activeAsset: widget.selectedAsset,
-                                      remote: _remote,
-                                      isMobile: true,
-                                      key: _filesViewKey,
-                                      onRemoteChanged: (value) =>
-                                          updateRemote(value),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      onDestinationSelected: (index) {
+                        setState(() {
+                          _tab = _MobileTab.values[index];
+                        });
+                      },
+                      selectedIndex: _tab.index,
+                      labelType: NavigationRailLabelType.selected,
                     ),
+                    const VerticalDivider(width: 1),
+                  ],
+                  Expanded(
+                    child: DefaultTabController(
+                      length: 1,
+                      child: switch (_tab) {
+                        _MobileTab.home => Scaffold(
+                          appBar: appBar,
+                          body: gallery,
+                        ),
+                        _MobileTab.files => filesView,
+                        _MobileTab.settings => SettingsPage(),
+                      },
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );

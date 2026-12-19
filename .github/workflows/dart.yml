@@ -67,3 +67,38 @@ jobs:
       - name: Run Dart tests
         if: matrix.projects == 'api'
         run: dart test
+
+  # Every push to the Linewild branch also builds a debug APK, so the owner
+  # can install a test build without the laptop. Runs after the checks pass.
+  debug-apk:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/amaze-editor-shell'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          rust-src-dir: app
+      - uses: subosito/flutter-action@v2.23.0
+        with:
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter build apk --debug --flavor production
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linewild-debug-apk-${{ github.sha }}
+          path: app/build/app/outputs/flutter-apk/app-production-debug.apk
+          retention-days: 14

@@ -1,3 +1,4 @@
+import 'package:butterfly/api/links.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:butterfly/src/generated/i18n/app_localizations.dart';
@@ -73,9 +74,7 @@ class ErrorPage extends StatelessWidget {
                       mainAxisAlignment: .center,
                       children: [
                         OutlinedButton(
-                          onPressed: () => launchUrl(
-                            Uri.https('go.linwood.dev', '/butterfly/report'),
-                          ),
+                          onPressed: () => launchUrl(kLinewildIssuesUri),
                           child: Text(AppLocalizations.of(context).report),
                         ),
                         const SizedBox(width: 8),

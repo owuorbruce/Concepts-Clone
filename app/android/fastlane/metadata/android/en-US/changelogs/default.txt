@@ -1,1 +1,1 @@
-Read more here: https://butterfly.linwood.dev/changelog
+Release notes: https://github.com/owuorbruce/Concepts-Clone/releases

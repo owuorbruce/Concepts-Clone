@@ -1007,7 +1007,7 @@ void main() {
       const SettingsIntent(),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('View'));
+    await tester.tap(find.text('Canvas'));
     await tester.pumpAndSettle();
     expect(find.text('Calibrate display'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -1035,7 +1035,7 @@ void main() {
         const SettingsIntent(),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('View'));
+      await tester.tap(find.text('Canvas'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Calibrate display'));
       await tester.pumpAndSettle();

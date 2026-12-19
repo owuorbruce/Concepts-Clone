@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:butterfly/api/file_system.dart';
 import 'package:butterfly/api/intent.dart';
 import 'package:butterfly/api/save.dart';
+import 'package:butterfly/services/recently_deleted.dart';
 import 'package:butterfly/dialogs/collaboration/connect.dart';
 import 'package:butterfly/dialogs/file_system/move.dart';
 import 'package:butterfly/models/defaults.dart';
@@ -529,6 +530,10 @@ class FilesViewState extends State<FilesView> {
                               return Container();
                             }
                             final assets = entity.assets.where((e) {
+                              // Recently Deleted has its own view.
+                              if (isInRecentlyDeleted(e.location)) {
+                                return false;
+                              }
                               if (_search.isNotEmpty) {
                                 return e.fileName.toLowerCase().contains(
                                   _search.toLowerCase(),

@@ -1,5 +1,6 @@
 import 'package:butterfly/api/file_system.dart';
 import 'package:butterfly/src/generated/i18n/app_localizations.dart';
+import 'package:butterfly/theme/components/components.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -243,7 +244,7 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final style = AmazeStyle.of(context);
+    final style = AmazeStyle.linewild(context);
     final loc = AppLocalizations.of(context);
     return CallbackShortcuts(
       bindings: {
@@ -251,8 +252,7 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
       },
       child: FocusScope(
         node: _scope,
-        child: AmazeSurface(
-          radius: 24,
+        child: LinewildGlassPanel(
           child: Column(
             children: [
               Padding(
@@ -284,19 +284,13 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                child: TextField(
+                child: LwTextField(
                   key: const ValueKey('amaze-objects-search'),
                   controller: _search,
                   onChanged: (value) =>
                       setState(() => _query = value.trim().toLowerCase()),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: loc.amazeSearchObjects,
-                    prefixIcon: const PhosphorIcon(
-                      PhosphorIconsLight.magnifyingGlass,
-                    ),
-                    border: const OutlineInputBorder(),
-                  ),
+                  search: true,
+                  hint: loc.amazeSearchObjects,
                 ),
               ),
               Divider(height: 1, color: style.outline),
@@ -577,7 +571,7 @@ class _ObjectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AmazeStyle.of(context);
+    final style = AmazeStyle.linewild(context);
     final loc = AppLocalizations.of(context);
     Widget tile = Material(
       color: style.surfaceVariant,
@@ -727,7 +721,7 @@ class ObjectPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AmazeStyle.of(context);
+    final style = AmazeStyle.linewild(context);
     final fallback = Center(
       child: PhosphorIcon(
         PhosphorIconsLight.shapes,

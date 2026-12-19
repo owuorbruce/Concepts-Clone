@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Linewild
+Comment=Draw beyond the page: an endless canvas for sketches, notes and floor plans
+Exec=/usr/bin/linewild %f
+Icon=/usr/share/linewild/data/flutter_assets/images/linewild_icon_1024.png
+Terminal=false
+Type=Application
+Categories=Graphics;Office;
+MimeType=application/x-butterfly;application/x-text-butterfly;application/onenote;image/bmp;image/gif;image/jpeg;image/jpg;image/png;image/svg+xml;image/svg+xml-compressed;image/x-ico;application/pdf;

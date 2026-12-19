@@ -1,94 +1,157 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/LinwoodDev/butterfly/develop/app/images/logo.png" width="350px" />
+<img src="app/images/linewild_icon_full.png" width="200" alt="Linewild icon" />
 
-# Butterfly
+# Linewild
 
-> 🎨 Take notes, draw freely, and organize ideas across an endless workspace 🎨
+**Draw beyond the page.**
 
-[![Latest release)](https://img.shields.io/github/v/release/LinwoodDev/butterfly?color=EBB733&style=for-the-badge&logo=github&logoColor=EBB733)](https://github.com/LinwoodDev/butterfly/releases)
-[![GitHub License badge](https://img.shields.io/github/license/LinwoodDev/butterfly?color=EBB733&style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjZWJiNzMzIiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI%2BPHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIGZpbGw9Im5vbmUiPjwvcmVjdD48cmVjdCB4PSIzMiIgeT0iNDgiIHdpZHRoPSIxOTIiIGhlaWdodD0iMTYwIiByeD0iOCIgc3Ryb2tlLXdpZHRoPSIxNiIgc3Ryb2tlPSIjZWJiNzMzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGZpbGw9Im5vbmUiPjwvcmVjdD48bGluZSB4MT0iNzYiIHkxPSI5NiIgeDI9IjE4MCIgeTI9Ijk2IiBmaWxsPSJub25lIiBzdHJva2U9IiNlYmI3MzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxNiI%2BPC9saW5lPjxsaW5lIHgxPSI3NiIgeTE9IjEyOCIgeDI9IjE4MCIgeTI9IjEyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWJiNzMzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMTYiPjwvbGluZT48bGluZSB4MT0iNzYiIHkxPSIxNjAiIHgyPSIxODAiIHkyPSIxNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYjczMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjE2Ij48L2xpbmU%2BPC9zdmc%2B)](https://github.com/LinwoodDev/butterfly/blob/main/LICENSE)
-[![GitHub Repo stars](https://img.shields.io/github/stars/LinwoodDev/butterfly?color=EBB733&logo=github&logoColor=EBB733&style=for-the-badge)](https://github.com/LinwoodDev/butterfly)
-[![Matrix badge](https://img.shields.io/matrix/linwood:matrix.org?style=for-the-badge&color=EBB733&logo=matrix&logoColor=EBB733&label=Matrix)](https://linwood.dev/matrix)
-[![Discord badge](https://img.shields.io/discord/735424757142519848?style=for-the-badge&color=EBB733&logo=discord&logoColor=EBB733&label=Discord)](https://discord.linwood.dev)
-[![Download](https://img.shields.io/github/downloads/LinwoodDev/butterfly/total?color=EBB733&style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjZWJiNzMzIiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+PHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIGZpbGw9Im5vbmUiPjwvcmVjdD48cG9seWxpbmUgcG9pbnRzPSI4NiAxMTAuMDExIDEyOCAxNTIgMTcwIDExMC4wMTEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViYjczMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjE2Ij48L3BvbHlsaW5lPjxsaW5lIHgxPSIxMjgiIHkxPSI0MCIgeDI9IjEyOCIgeTI9IjE1MS45NzA1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWJiNzMzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMTYiPjwvbGluZT48cGF0aCBkPSJNMjE2LDE1MnY1NmE4LDgsMCwwLDEtOCw4SDQ4YTgsOCwwLDAsMS04LThWMTUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNlYmI3MzMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIxNiI+PC9wYXRoPjwvc3ZnPg==)](https://butterfly.linwood.dev/downloads)
 </div>
 
-<p align="center">
-    <a href="https://butterfly.linwood.dev"><b>Website</b></a> •
-    <a href="https://butterfly.linwood.dev/downloads"><b>Download</b></a> •
-    <a href="https://go.linwood.dev/butterfly/translate"><b>Crowdin</b></a> •
-    <a href="https://go.linwood.dev/matrix"><b>Matrix</b></a> •
-    <a href="https://go.linwood.dev/discord"><b>Discord</b></a> •
-    <a href="https://floss.social/@linwood"><b>Mastodon</b></a> •
-    <a href="https://bsky.app/profile/linwood.dev"><b>Bluesky</b></a> •
-    <a href="https://linwood.dev"><b>Linwood</b></a> •
-    <a href="CONTRIBUTING.md"><b>Contribute</b></a>
-</p>
+Linewild is an endless canvas for drawing, sketching and planning.
+Draw with pressure-sensitive pens and textured brushes, and pick tools and colors from one tool wheel.
+Select with the Lasso, place objects, and lay out rooms with floor plans on layers.
+Export to PNG, SVG or PDF; your drawings stay on your device, with no account.
+It is free and open source (AGPL-3.0), based on [Butterfly](https://github.com/LinwoodDev/Butterfly) by Linwood.
 
----
+## Screenshots
 
-<img
-  src="docs/src/assets/img/showcase-canvas.png"
-  alt="Butterfly canvas showing notes, drawings, pages, and editing tools"
-  width="100%"
-/>
+<!-- Screenshots are taken by the owner from the real app; see docs/release-checklist.md. -->
 
-## Think visually. Keep your canvas yours.
+| Home | Editor | Brush Library |
+| --- | --- | --- |
+| _screenshot: home gallery_ | _screenshot: editor with the tool wheel_ | _screenshot: Brush Library_ |
 
-Butterfly is an open-source app for people who think better with space around their ideas. Instead of writing everything from top to bottom on a fixed page, you get an endless workspace where you can place notes, sketches, diagrams, images, and documents wherever they make sense.
+## Install
 
-Use it for class notes, meeting notes, research, math, worksheets, planning, whiteboarding, storyboards, product sketches, or any project that starts messy and needs room to grow. Write by hand with a stylus, touch, or mouse, type text and Markdown, add shapes and lines, place images and photos, import PDFs, SVGs, and image files, then export your work as PDF, SVG, images, or portable Butterfly files.
+Download the latest build from
+[GitHub Releases](https://github.com/owuorbruce/Concepts-Clone/releases):
 
-## Features
+| Platform | File |
+| --- | --- |
+| Android | `linewild-android.apk` (or the `.aab` for stores) |
+| Windows | `linewild-windows-setup.exe` |
+| Linux | `linewild-linux-x86_64.AppImage` or `linewild-linux-x86_64.tar.gz` |
 
-* **✍️ Tunable drawing tools:** Shape each pen around your workflow with smoothing, thinning, pressure behavior, zoom-dependent strokes, and shape detection.
-* **🧩 Mixed content:** Combine handwriting, text, Markdown, shapes, images, photos, PDFs, SVGs, rulers, grids, textures, laser pointer notes, and presentation tools.
-* **🛠️ Always editable:** Move, resize, recolor, reorder, and refine most elements later instead of starting over.
-* **🗂️ Project structure:** Organize large documents with multiple pages, page folders, layers, named areas, and waypoints.
-* **🎨 Reusable setup:** Save templates, packs, palettes, stamps, and text styles so your favorite layouts and tools follow you.
-* **🚀 Quick start:** Jump in from recent files, search, folders, imports, quick-start templates, and storage locations.
-* **🔒 Local first:** Work offline, store files locally, choose a different data directory, or connect WebDAV and Nextcloud.
-* **📤 Flexible export:** Share your work as PDF, SVG, images, or portable Butterfly files.
-* **🤝 Experimental collaboration:** Work together with end-to-end encrypted sessions through Swamp or a self-hosted WebSocket server.
+Each release lists a `SHA256SUMS.txt`; check a download with
+`sha256sum -c SHA256SUMS.txt --ignore-missing`.
 
-## Your work belongs to you
+Linewild opens drawings (`.bfly`) made with earlier test builds. On Android,
+Linewild installs as a new app (`io.github.owuorbruce.linewild`): export your
+drawings from an older build first, then open them in Linewild.
 
-Your files stay under your control. Work offline, store documents on your device, choose a different data directory, or connect WebDAV and Nextcloud if you want your own sync setup. There is no required account, no required subscription, and no required proprietary cloud.
+## Help
 
-Butterfly is free, community translated, available on phones, tablets, desktops, and the web, and developed in public under the AGPL-3.0 license.
+The help buttons in Linewild open the matching part of this section.
 
-<p align="center">
-  <img
-    src="docs/src/assets/img/showcase-tools.png"
-    alt="Butterfly tool settings"
-    width="49%"
-  />
-  <img
-    src="docs/src/assets/img/showcase-templates.png"
-    alt="Butterfly template browser"
-    width="49%"
-  />
-</p>
+### Getting started
 
-## Get Butterfly
+Create a drawing from the home screen, or start from a template. Pick a tool
+or a color from the tool wheel; long-press a wheel slot to change what it
+holds. Open the Brush Library from the editor's sidebar to see every brush and
+tool; the (i) button in the library explains the selected one, and you can try
+it in the strip at the top before using it on your drawing.
 
-Try Butterfly in your browser, install it on your devices, or explore the documentation:
+Drawings made with earlier test builds open as they are. If Linewild asks to
+update an older file, keep a copy first.
 
-* [Download Butterfly](https://butterfly.linwood.dev/downloads)
-* [Try the web app](https://web.butterfly.linwood.dev) (Chromium-based browsers are recommended)
-* [Read the documentation](https://butterfly.linwood.dev/docs/v2/intro)
-* [Join the community](https://butterfly.linwood.dev/community)
+### Tools
 
----
+Every brush and tool in the Brush Library has an explanation behind the (i)
+button. Undo and redo are in the editor; on a keyboard, use Ctrl+Z and
+Ctrl+Y. To keep a tool at hand, long-press a wheel slot and pick the tool in
+the Brush Library that opens.
 
-## Contributing
+### Pages, layers, areas and waypoints
 
-We are happy to see that you are interested in contributing to Butterfly.
-To get started, visit [the contributing guide](CONTRIBUTING.md).
+The navigator in the editor's sidebar lists the drawing's pages, layers,
+areas (fixed frames you can export or present) and waypoints (saved views you
+can jump back to). Tap the help button in each list for this section.
+
+### Files and storage
+
+Drawings are saved on your device. In Settings → Files you choose where, and
+in Settings → Connections you can add a remote storage (WebDAV). Files from a
+remote storage can be kept offline, and sync when you are back online.
+Deleted drawings stay in Recently deleted for 30 days.
+
+### Import and export
+
+Use Add in the editor to place images, PDFs, SVGs and other files on the
+canvas. Export a drawing, a page or an area as PNG, SVG or PDF from the
+editor's menu.
+
+### Templates, backgrounds and packs
+
+Templates are starting points for new drawings. A background sets the paper
+(color, lines or grid) of a page. Packs bundle reusable components, colors and
+styles; manage them in Settings → Files.
+
+### Keyboard shortcuts
+
+Settings → Drawing lists the keyboard shortcuts, and you can change them
+there.
+
+### Collaboration
+
+Linewild can share a drawing live with other devices on your network: start a
+collaboration session, and others connect with the address it shows.
+
+## Build
+
+You need Flutter (the version in `app/pubspec.yaml`, `environment.flutter`).
+
+```sh
+cd app
+flutter pub get
+flutter gen-l10n
+flutter run --flavor production                       # debug run
+flutter build apk --release --flavor production       # Android APK
+flutter build appbundle --release --flavor production # Android App Bundle
+flutter build windows --release                       # Windows
+flutter build linux --release                         # Linux
+```
+
+The Windows installer is built with Inno Setup from `app/LinewildSetup.iss`.
+Icons are generated by `python app/scripts/linewild_icons.py`, the splash by
+`dart run flutter_native_splash:create --flavors production,development`.
+
+Checks before a change is done:
+
+```sh
+cd api && dart format lib test && dart analyze --fatal-infos && dart test
+cd ../app && flutter gen-l10n && dart format lib test && flutter analyze --fatal-infos && flutter test
+```
+
+## Releases and signing
+
+Pushing a tag `v*` runs `.github/workflows/linewild-release.yml`, which builds
+the Android APK and App Bundle, the Windows installer and the Linux AppImage
+and tarball, and attaches them to a GitHub Release with `SHA256SUMS.txt`.
+Every push to `feature/amaze-editor-shell` runs the checks and uploads a
+debug APK as a workflow artifact.
+
+Android builds are signed when these repository secrets exist
+(GitHub → Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | the upload keystore, base64-encoded (`base64 -w0 upload.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD` | the keystore password |
+| `ANDROID_KEY_ALIAS` | the key alias |
+| `ANDROID_KEY_PASSWORD` | the key password |
+
+Without them the release is built unsigned and its notes say so.
+See `docs/release-checklist.md` for the store steps.
+
+## Credits
+
+- [Butterfly](https://github.com/LinwoodDev/Butterfly) by Linwood, the
+  project Linewild is built from (AGPL-3.0).
+- FloorPlanner furniture symbols (CC0), the meodai/copic-colors palette
+  data (MIT), and the Inter and Space Grotesk fonts (OFL).
+- Full list: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 
-The code is open source and licensed under the [AGPL-3.0](./LICENSE) license.
-All images in `app/images/` and content in `docs/` are licensed under the [CC-BY-SA-4.0](./BRANDING_LICENSE) license.
-The files in `api` are licensed under the [Apache-2.0](./api/LICENSE) license instead of the AGPL-3.0 license to allow the use of the API without the need to open source the code (for example for extensions or other external services).
+GNU Affero General Public License v3.0, see [LICENSE](LICENSE).

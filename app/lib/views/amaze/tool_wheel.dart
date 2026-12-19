@@ -2281,6 +2281,7 @@ class _AmazeToolWheelLayerState extends State<AmazeToolWheelLayer> {
     loadToolWheelLayout().then((layout) {
       if (mounted) setState(() => _layout = layout);
     });
+    toolWheelSettingsChanges.addListener(_onSettingsChange);
     // Rebuild once synced, so undo shows the cleared history.
     _bloc = context.read<DocumentBloc>();
     WheelSlotsSync.attach(_bloc).then((_) {
@@ -2294,8 +2295,26 @@ class _AmazeToolWheelLayerState extends State<AmazeToolWheelLayer> {
     );
   }
 
+  /// Applies a change from Settings → Wheel while the editor is open. The
+  /// wheel stays where it is unless the settings reset it.
+  void _onSettingsChange() {
+    final change = toolWheelSettingsChanges.value;
+    if (change == null || !mounted) return;
+    final layout = change.layout;
+    setState(() {
+      _layout = change.reset
+          ? layout
+          : _layout.copyWith(
+              mode: layout.mode,
+              collapsed: layout.collapsed,
+              diameter: layout.diameter,
+            );
+    });
+  }
+
   @override
   void dispose() {
+    toolWheelSettingsChanges.removeListener(_onSettingsChange);
     WheelSlotsSync.flush(_bloc);
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onGlobalPointer);
     _lifecycle?.dispose();

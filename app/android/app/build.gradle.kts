@@ -15,8 +15,8 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "dev.linwood.butterfly"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "io.github.owuorbruce.linewild"
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     // Flutter-friendly toggles:
@@ -38,17 +38,17 @@ android {
         create("production") {
             dimension = "default"
             applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "aMaze"
+            manifestPlaceholders["appName"] = "Linewild"
         }
         create("development") {
             dimension = "default"
             applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "aMaze Nightly"
+            manifestPlaceholders["appName"] = "Linewild Nightly"
         }
         create("nightly") {
             dimension = "default"
             applicationIdSuffix = ".nightly"
-            manifestPlaceholders["appName"] = "aMaze Nightly"
+            manifestPlaceholders["appName"] = "Linewild Nightly"
         }
     }
 
@@ -59,11 +59,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.linwood.butterfly"
+        applicationId = "io.github.owuorbruce.linewild"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

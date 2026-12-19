@@ -25,7 +25,7 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).documentation,
           icon: PhosphorIconsLight.article,
-          onTap: (context) => _openUrl(Uri.https('butterfly.linwood.dev', '')),
+          onTap: (context) => _openUrl(linewildHelpUri(const [])),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).releaseNotes,
@@ -33,59 +33,42 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
           onTap: (context) => openReleaseNotes(),
         ),
         SettingsLeapActionSetting(
-          displayName: (context) => 'Matrix',
-          icon: PhosphorIconsLight.users,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'matrix')),
-        ),
-        SettingsLeapActionSetting(
-          displayName: (context) => 'Discord',
-          icon: PhosphorIconsLight.users,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'discord')),
-        ),
-        SettingsLeapActionSetting(
-          displayName: (context) => AppLocalizations.of(context).translate,
-          icon: PhosphorIconsLight.translate,
-          onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'butterfly/translate')),
-        ),
-        SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).sourceCode,
           icon: PhosphorIconsLight.code,
-          onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'butterfly/source')),
+          onTap: (context) => _openUrl(kLinewildRepoUri),
         ),
         SettingsLeapActionSetting(
-          displayName: (context) => AppLocalizations.of(context).changelog,
-          icon: PhosphorIconsLight.arrowCounterClockwise,
-          onTap: (context) =>
-              _openUrl(Uri.https('butterfly.linwood.dev', 'changelog')),
+          displayName: (context) => AppLocalizations.of(context).report,
+          icon: PhosphorIconsLight.bug,
+          onTap: (context) => _openUrl(kLinewildIssuesUri),
         ),
       ],
     ),
     'legal': SettingsLeapSection(
       settings: [
+        SettingsLeapCustomSetting(
+          displayName: (context) => AppLocalizations.of(context).linewildCredit,
+          builder: (context, state) => const LinewildAboutTile(),
+        ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).license,
           icon: PhosphorIconsLight.stack,
-          onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'butterfly/license')),
-        ),
-        SettingsLeapActionSetting(
-          displayName: (context) => AppLocalizations.of(context).imprint,
-          icon: PhosphorIconsLight.identificationCard,
-          onTap: (context) => _openUrl(Uri.https('go.linwood.dev', 'imprint')),
+          onTap: (context) => _openUrl(kLinewildLicenseUri),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).privacypolicy,
           icon: PhosphorIconsLight.shield,
-          onTap: (context) =>
-              _openUrl(Uri.https('butterfly.linwood.dev', 'privacypolicy')),
+          onTap: (context) => _openUrl(kLinewildPrivacyUri),
         ),
         SettingsLeapActionSetting(
           displayName: (context) =>
               AppLocalizations.of(context).thirdPartyLicenses,
           icon: PhosphorIconsLight.file,
-          onTap: (context) => showLicensePage(context: context),
+          onTap: (context) => showLicensePage(
+            context: context,
+            applicationName: applicationName,
+            applicationLegalese: AppLocalizations.of(context).linewildCredit,
+          ),
         ),
       ],
     ),
@@ -100,11 +83,18 @@ class _Meta {
     required this.mainVersion,
   });
 
-  _Meta.fromJson(Map<String, dynamic> json)
-    : stableVersion = json['version']?['stable'] ?? '?',
-      nightlyVersion = json['version']?['nightly'] ?? '?',
-      developVersion = json['version']?['develop'] ?? '?',
-      mainVersion = json['version']?['main'] ?? '?';
+  /// Reads GitHub's "latest release" answer. Linewild publishes stable
+  /// builds only, so nightly, develop and main mirror the stable tag.
+  factory _Meta.fromGitHub(Map<String, dynamic> json) {
+    var tag = json['tag_name']?.toString() ?? '?';
+    if (tag.startsWith('v')) tag = tag.substring(1);
+    return _Meta(
+      stableVersion: tag,
+      nightlyVersion: tag,
+      developVersion: tag,
+      mainVersion: tag,
+    );
+  }
 
   final String stableVersion;
   final String nightlyVersion;
@@ -117,7 +107,8 @@ Widget _currentVersionSetting(BuildContext context, ButterflySettings state) {
     future: getCurrentVersion(),
     builder: (context, snapshot) {
       final currentVersion = snapshot.data ?? '?';
-      final currentVersionName = '$applicationVersionName $currentVersion';
+      final currentVersionName = '$applicationVersionName $currentVersion'
+          .trim();
       return ListTile(
         title: Text(AppLocalizations.of(context).currentVersion),
         subtitle: Text(currentVersionName),
@@ -145,10 +136,17 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
   }
 
   Future<_Meta> _fetchMeta() async {
-    final response = await http.get(
-      Uri.parse('https://butterfly.linwood.dev/meta.json'),
-    );
-    return _Meta.fromJson({...json.decode(response.body)});
+    final response = await http.get(kLinewildLatestReleaseApi);
+    if (response.statusCode == 404) {
+      // No release published yet.
+      return const _Meta(
+        stableVersion: '?',
+        nightlyVersion: '?',
+        developVersion: '?',
+        mainVersion: '?',
+      );
+    }
+    return _Meta.fromGitHub({...json.decode(response.body)});
   }
 
   @override
@@ -221,9 +219,7 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
                     title: Text(AppLocalizations.of(context).updateAvailable),
                     subtitle: Text(AppLocalizations.of(context).updateNow),
                     leading: const PhosphorIcon(PhosphorIconsLight.arrowRight),
-                    onTap: () => _openUrl(
-                      Uri.parse('https://butterfly.linwood.dev/downloads'),
-                    ),
+                    onTap: () => _openUrl(kLinewildReleasesUri),
                   ),
               ],
             );

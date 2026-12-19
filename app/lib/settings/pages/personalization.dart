@@ -45,12 +45,19 @@ final _personalizationSettingsPage = SettingsLeapPage<ButterflySettings>(
           icon: PhosphorIconsLight.palette,
           options: [
             SettingsLeapOption(
+              id: 'linewild',
+              value: kLinewildDesign,
+              displayName: (context) => applicationName,
+              leadingBuilder: (context) =>
+                  ThemeBox(theme: getThemeData(kLinewildDesign, false)),
+            ),
+            SettingsLeapOption(
               id: 'system',
-              value: '',
+              value: kSystemDesign,
               displayName: (context) =>
                   AppLocalizations.of(context).systemTheme,
               leadingBuilder: (context) =>
-                  ThemeBox(theme: getThemeData('', false)),
+                  ThemeBox(theme: getThemeData(kSystemDesign, false)),
             ),
             for (final theme in getThemes())
               SettingsLeapOption(

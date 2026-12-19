@@ -78,7 +78,7 @@ void main() {
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('View'));
+    await tester.tap(find.text('Canvas'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -137,7 +137,7 @@ void main() {
 
     await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Inputs'));
+    await tester.tap(find.text('Drawing'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mouse'));
     await tester.pumpAndSettle();
@@ -149,6 +149,6 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(SettingsDetailsPage), findsNothing);
-    expect(find.text('Inputs'), findsWidgets);
+    expect(find.text('Drawing'), findsWidgets);
   });
 }

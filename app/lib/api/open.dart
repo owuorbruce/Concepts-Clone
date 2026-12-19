@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:butterfly/main.dart';
+import 'package:butterfly/api/links.dart';
 import 'package:butterfly/services/logger.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:lw_sysapi/lw_sysapi.dart' show SelectedFile, SystemFileDialogs;
@@ -44,24 +44,12 @@ String parseConnectUri(Uri uri) {
 
 Future<bool> openReleaseNotes() {
   talker.info('Opening release notes');
-  return launchUrl(
-    Uri(
-      scheme: 'https',
-      host: 'linwood.dev',
-      pathSegments: ['butterfly', applicationMinorVersion],
-    ),
-  );
+  return launchUrl(kLinewildReleasesUri);
 }
 
 Future<bool> openHelp(List<String> pageLocation, [String? fragment]) {
-  return launchUrl(
-    Uri(
-      scheme: 'https',
-      host: 'butterfly.linwood.dev',
-      fragment: fragment,
-      pathSegments: ['docs', 'v2', ...pageLocation],
-    ),
-  );
+  // Linewild has no hosted docs; help opens the matching README section.
+  return launchUrl(linewildHelpUri(pageLocation));
 }
 
 Future<(Uint8List, String, String)> _readSelectedFile(SelectedFile file) async {

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>io.github.owuorbruce.linewild</id>
+	<name>Linewild</name>
+	<developer id="io.github.owuorbruce">
+		<name>Linewild contributors</name>
+	</developer>
+	<summary>Draw beyond the page</summary>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>AGPL-3.0-only</project_license>
+	<supports>
+		<control>pointing</control>
+		<control>keyboard</control>
+		<control>touch</control>
+	</supports>
+	<requires>
+		<display_length compare="ge">360</display_length>
+	</requires>
+	<branding>
+		<color type="primary" scheme_preference="light">#F4F5F6</color>
+		<color type="primary" scheme_preference="dark">#0B0E11</color>
+	</branding>
+	<url type="homepage">https://github.com/owuorbruce/Concepts-Clone</url>
+	<url type="bugtracker">https://github.com/owuorbruce/Concepts-Clone/issues</url>
+	<url type="vcs-browser">https://github.com/owuorbruce/Concepts-Clone</url>
+	<description>
+		<p>Linewild is an endless canvas for drawing, sketching and planning. Draw with pressure-sensitive pens and textured brushes, pick tools and colors from the tool wheel, and place objects and floor plans.</p>
+		<p>Your drawings stay on your device. Linewild has no account and no tracking, and it is free and open source under the AGPL-3.0, based on Butterfly by Linwood.</p>
+	</description>
+	<launchable type="desktop-id">io.github.owuorbruce.linewild.desktop</launchable>
+	<content_rating type="oars-1.1"/>
+</component>

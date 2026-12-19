@@ -3,18 +3,21 @@ import 'dart:convert';
 import 'package:butterfly/brushes/brush_preview.dart';
 import 'package:butterfly/brushes/brush_registry.dart';
 import 'package:butterfly/bloc/document_bloc.dart';
+import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/handlers/handler.dart';
 import 'package:butterfly/src/generated/i18n/app_localizations.dart';
 import 'package:butterfly/visualizer/tool.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_leap/material_leap.dart';
+import 'package:butterfly/theme/components/components.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'icons.dart';
 import 'library.dart';
 import 'style.dart';
+import 'test_pad.dart';
 import 'tool_preview.dart';
 import 'tool_slots.dart';
 
@@ -136,7 +139,7 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
   }
 
   Widget _buildSidebar(BuildContext context, Tool? tool) {
-    final style = AmazeStyle.of(context);
+    final style = AmazeStyle.linewild(context);
     final loc = AppLocalizations.of(context);
     final current = tool == null ? null : libraryEntryOf(tool);
     final currentBrush = tool is PenTool ? tool.property.brush : null;
@@ -282,55 +285,43 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
     }
     final infoFamily = _picked ?? currentFamily;
 
-    return AmazeSurface(
+    return LinewildGlassPanel(
       key: const ValueKey('amaze-brush-library'),
-      radius: 24,
-      child: Column(
-        children: [
-          _LibraryHeader(
-            tool: tool,
-            entry: current,
-            family: currentFamily,
-            info:
-                infoFamily?.getLocalizedInfo(loc) ??
-                current?.getLocalizedInfo(loc),
-            slot: widget.slot,
-            style: style,
-            onClose: widget.onClose,
-            onSlotOptions: tool == null ? null : widget.onSlotOptions,
-          ),
-          Divider(height: 1, color: style.outline),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: TextField(
-              key: const ValueKey('amaze-library-search'),
-              onChanged: (value) => setState(() => _query = value),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: loc.amazeSearchTools,
-                prefixIcon: PhosphorIcon(
-                  PhosphorIconsLight.magnifyingGlass,
-                  size: 18,
-                  color: style.muted,
-                ),
-                filled: true,
-                fillColor: style.surfaceVariant,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            _LibraryHeader(
+              stripHeight: libraryStripHeight(constraints.maxHeight),
+              tool: tool,
+              entry: current,
+              family: currentFamily,
+              info:
+                  infoFamily?.getLocalizedInfo(loc) ??
+                  current?.getLocalizedInfo(loc),
+              slot: widget.slot,
+              style: style,
+              onClose: widget.onClose,
+              onSlotOptions: tool == null ? null : widget.onSlotOptions,
+            ),
+            Divider(height: 1, color: style.outline),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              child: LwTextField(
+                key: const ValueKey('amaze-library-search'),
+                onChanged: (value) => setState(() => _query = value),
+                search: true,
+                hint: loc.amazeSearchTools,
               ),
             ),
-          ),
-          Expanded(
-            child: ListView(
-              key: const ValueKey('amaze-library-scroll'),
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
-              children: content,
+            Expanded(
+              child: ListView(
+                key: const ValueKey('amaze-library-scroll'),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                children: content,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -345,6 +336,7 @@ String _groupName(AppLocalizations loc, ToolGroup group) => switch (group) {
 
 class _LibraryHeader extends StatelessWidget {
   const _LibraryHeader({
+    this.stripHeight = kLibraryStripHeight,
     required this.tool,
     required this.entry,
     this.family,
@@ -367,6 +359,9 @@ class _LibraryHeader extends StatelessWidget {
   final AmazeStyle style;
   final VoidCallback onClose;
   final VoidCallback? onSlotOptions;
+
+  /// Height of the preview strip (see [libraryStripHeight]).
+  final double stripHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +386,7 @@ class _LibraryHeader extends StatelessWidget {
     final glyph = entry?.glyph;
     // The strip sits on a light checkerboard in either theme.
     const ink = Color(0xFF262626);
-    const accent = Color(0xFF117C72);
+    const accent = LwColors.greenDeep;
     final Widget preview;
     final toolKind = tool == null ? null : toolPreviewKind(tool);
     if (brush != null) {
@@ -480,6 +475,31 @@ class _LibraryHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (tool != null)
+                IconButton(
+                  key: const ValueKey('amaze-library-explain'),
+                  tooltip: loc.amazeAbout,
+                  onPressed: () => showLwDialog<void>(
+                    context: context,
+                    builder: (context) => LwDialog(
+                      title: name,
+                      onClose: () => Navigator.of(context).pop(),
+                      content: Text(
+                        libraryExplanation(
+                          loc,
+                          entry: entry,
+                          family: family ?? ToolFamily.ofTool(tool),
+                        ),
+                        key: const ValueKey('amaze-library-explanation'),
+                        style: const TextStyle(height: 1.5),
+                      ),
+                    ),
+                  ),
+                  icon: PhosphorIcon(
+                    PhosphorIconsLight.info,
+                    color: style.onSurface,
+                  ),
+                ),
               if (onSlotOptions != null)
                 IconButton(
                   key: const ValueKey('amaze-library-slot-menu'),
@@ -508,11 +528,28 @@ class _LibraryHeader extends StatelessWidget {
               key: const ValueKey('amaze-library-preview'),
               borderRadius: BorderRadius.circular(14),
               child: SizedBox(
-                height: 72,
+                height: stripHeight,
                 width: double.infinity,
                 child: CustomPaint(
                   painter: const CheckerboardPainter(),
-                  child: preview,
+                  // A test pad per selection: a new selection clears it.
+                  child: LibraryTestPad(
+                    key: ValueKey((
+                      'amaze-library-pad',
+                      slot,
+                      entry?.name,
+                      family?.name,
+                      tool?.runtimeType,
+                      brush?.id,
+                    )),
+                    tool: tool,
+                    entry: entry,
+                    sample: preview,
+                    mask: brush?.mask ?? false,
+                    ink: ink,
+                    onPickColor: (color) =>
+                        context.read<SettingsCubit>().addRecentColors(color),
+                  ),
                 ),
               ),
             ),

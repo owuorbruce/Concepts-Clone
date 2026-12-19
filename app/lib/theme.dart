@@ -1,3 +1,4 @@
+import 'package:butterfly/theme/linewild_theme.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,46 @@ const EdgeInsets settingsCardMargin = .all(8);
 const EdgeInsets settingsCardPadding = .all(16);
 const EdgeInsets settingsCardTitlePadding = .only(left: 12, top: 8, right: 12);
 
+/// Name of the default design. The empty name ('Classic' before Linewild)
+/// maps to the Linewild theme, so existing settings keep the default look.
+const kLinewildDesign = '';
+
+/// The design that follows the device's colors (Android 12+ dynamic
+/// color), as the empty design did before Linewild.
+/// Keep in step with `_systemDesign` in cubits/settings.dart.
+const kSystemDesign = 'System';
+
+final _linewildThemes = <(bool, VisualDensity?, bool), ThemeData>{};
+
+/// The app theme for the design [name]: Linewild for the default design,
+/// otherwise the named FlexColor scheme the user picked in Appearance.
 ThemeData getThemeData(
+  String name,
+  bool dark, [
+  VisualDensity? density,
+  ColorScheme? overridden,
+  bool highContrast = false,
+]) {
+  if (name == kLinewildDesign) {
+    // Built once per variant: handlers ask for the scheme while drawing.
+    return _linewildThemes.putIfAbsent(
+      (dark, density, highContrast),
+      () => linewildTheme(
+        dark: dark,
+        density: density,
+        highContrast: highContrast,
+      ),
+    );
+  }
+  if (name == kSystemDesign) {
+    return getLegacyThemeData('', dark, density, overridden, highContrast);
+  }
+  return getLegacyThemeData(name, dark, density, overridden, highContrast);
+}
+
+/// The theme the app used before Linewild. The tool wheel keeps it, so its
+/// look does not change; other designs from Appearance still use it too.
+ThemeData getLegacyThemeData(
   String name,
   bool dark, [
   VisualDensity? density,

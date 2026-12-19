@@ -32,13 +32,41 @@ import 'embed/embedding.dart';
 import 'settings/home.dart';
 import 'setup.dart' if (dart.library.js_interop) 'setup_web.dart';
 import 'theme.dart';
+import 'theme/components/lw_effects.dart';
+import 'theme/wheel_theme.dart';
 import 'views/error.dart';
+import 'views/welcome.dart';
 import 'views/home/page.dart';
 import 'views/main.dart';
 import 'services/logger.dart';
 import 'services/font.dart';
 
 const platform = MethodChannel('linwood.dev/butterfly');
+
+/// Whether the first-run welcome check ran in this app session.
+var _welcomeChecked = false;
+
+/// Shows app-wide messages, such as the one about reduced effects.
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// Tells the user that effects were reduced by themselves, with a button to
+/// keep them.
+void _showEffectsReduced() {
+  final messenger = _messengerKey.currentState;
+  final context = _messengerKey.currentContext;
+  if (messenger == null || context == null) return;
+  final loc = AppLocalizations.of(context);
+  messenger.showSnackBar(
+    SnackBar(
+      duration: const Duration(seconds: 8),
+      content: Text(loc.linewildEffectsReduced),
+      action: SnackBarAction(
+        label: loc.linewildKeepEffects,
+        onPressed: () => LwEffects.set(false),
+      ),
+    ),
+  );
+}
 
 Future<void> main([List<String> args = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +76,7 @@ Future<void> main([List<String> args = const []]) async {
   usePathUrlStrategy();
 
   final prefs = await SharedPreferences.getInstance();
+  await migrateLinewildDesign(prefs);
   final settingsCubit = SettingsCubit(prefs);
   await connectionEncryptionPasswordStorage.preload(
     settingsCubit.state.connections,
@@ -102,6 +131,10 @@ Future<void> main([List<String> args = const []]) async {
 
   final clipboardManager = await SysAPI.getClipboardManager();
   overrideButterflyDirectory = result['path'];
+  await LwEffects.load();
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => LwEffects.startFrameBudgetCheck(onReduced: _showEffectsReduced),
+  );
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -331,9 +364,21 @@ class ButterflyApp extends StatelessWidget {
     ],
   );
 
+  /// Shows the first-run welcome once, if the app opened on home.
+  void _checkWelcome() {
+    if (_welcomeChecked) return;
+    _welcomeChecked = true;
+    if (!welcomeFitsRoute(Uri.parse(initialLocation).path)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final navigator = _router.routerDelegate.navigatorKey.currentContext;
+      if (navigator != null) maybeShowLinewildWelcome(navigator);
+    });
+  }
+
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    _checkWelcome();
     return DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) => MultiBlocProvider(
         providers: [
@@ -367,6 +412,7 @@ class ButterflyApp extends StatelessWidget {
           previous.density != current.density ||
           previous.highContrast != current.highContrast,
       builder: (context, state) => MaterialApp.router(
+        scaffoldMessengerKey: _messengerKey,
         debugShowCheckedModeBanner: debugShowCheckedModeBanner,
         locale: state.locale,
         title: applicationName,
@@ -385,6 +431,28 @@ class ButterflyApp extends StatelessWidget {
           if (!state.nativeTitleBar) {
             child = virtualWindowFrameBuilder(context, child);
           }
+          // The tool wheel keeps the look it had before Linewild.
+          final wheelDesign =
+              state.design == kLinewildDesign || state.design == kSystemDesign
+              ? ''
+              : state.design;
+          child = LegacyWheelTheme(
+            light: getLegacyThemeData(
+              wheelDesign,
+              false,
+              state.density.toFlutter(),
+              lightDynamic,
+              state.highContrast,
+            ),
+            dark: getLegacyThemeData(
+              wheelDesign,
+              true,
+              state.density.toFlutter(),
+              darkDynamic,
+              state.highContrast,
+            ),
+            child: child ?? Container(),
+          );
           return RepositoryProvider(
             create: ButterflyFileSystem.build,
             dispose: (fileSystem) => fileSystem.dispose(),
@@ -401,7 +469,7 @@ class ButterflyApp extends StatelessWidget {
                       BackupService(context.read<ButterflyFileSystem>()),
                   dispose: (service) => service.dispose(),
                   lazy: false,
-                  child: _WindowCloseGuard(child: child ?? Container()),
+                  child: _WindowCloseGuard(child: child),
                 ),
               ),
             ),
@@ -461,11 +529,13 @@ class _WindowCloseGuardState extends State<_WindowCloseGuard> {
 const flavor = appFlavor ?? String.fromEnvironment('flavor');
 const isNightly =
     flavor == 'nightly' || flavor == 'dev' || flavor == 'development';
-const shortApplicationName = isNightly ? 'aMaze Nightly' : 'aMaze';
+const shortApplicationName = isNightly ? 'Linewild Nightly' : 'Linewild';
 const applicationName = shortApplicationName;
-const logoAsset = 'images/amaze.png';
+const logoAsset = 'images/linewild_icon_1024.png';
+const logoFullAsset = 'images/linewild_icon_full.png';
 
-const applicationVersionName = 'Dreamy Duskywing';
+// Linewild has no release code names; kept for the version strings.
+const applicationVersionName = '';
 const applicationMinorVersion = '2.6';
 
 Future<String> getCurrentVersion() async {

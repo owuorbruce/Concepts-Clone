@@ -1,3 +1,5 @@
+import 'package:butterfly/theme/wheel_theme.dart';
+
 import 'dart:math' as math;
 
 import 'package:butterfly/api/file_system.dart';
@@ -64,27 +66,34 @@ Future<void> showAmazeColorWheel(
   final angle = await loadAmazeColorAngle(preferences: preferences);
   if (!context.mounted) return;
   SRGBColor? last;
+  // The picker keeps the pre-Linewild theme, like the rest of the wheel.
+  final wheelTheme = LegacyWheelTheme.resolve(context);
+  Widget themed(Widget child) => identical(wheelTheme, Theme.of(context))
+      ? child
+      : Theme(data: wheelTheme, child: child);
   final eyedropper = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.transparent,
     transitionDuration: Duration.zero,
-    pageBuilder: (context, animation, secondaryAnimation) => _AmazeColorOverlay(
-      center: center,
-      innerRadius: innerRadius,
-      anchor: anchor,
-      initial: initial,
-      palette: palette,
-      initialMode: mode,
-      initialAngle: angle,
-      preferences: preferences,
-      recentColors: () =>
-          recentColors ?? settings?.state.recentColors ?? const <SRGBColor>[],
-      paletteSource: source,
-      onPick: (color) {
-        last = color;
-        onPick(color);
-      },
+    pageBuilder: (context, animation, secondaryAnimation) => themed(
+      _AmazeColorOverlay(
+        center: center,
+        innerRadius: innerRadius,
+        anchor: anchor,
+        initial: initial,
+        palette: palette,
+        initialMode: mode,
+        initialAngle: angle,
+        preferences: preferences,
+        recentColors: () =>
+            recentColors ?? settings?.state.recentColors ?? const <SRGBColor>[],
+        paletteSource: source,
+        onPick: (color) {
+          last = color;
+          onPick(color);
+        },
+      ),
     ),
   );
   onClosed(last);

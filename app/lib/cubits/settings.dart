@@ -30,6 +30,25 @@ const kDefaultRotationStep = 5.0;
 const kDefaultZoomStep = 0.1;
 const kDefaultBackupIntervalMinutes = 24 * 60;
 
+/// Preference set once the Linewild design check below has run.
+const kLinewildDesignCheckedKey = 'linewild.designChecked';
+
+/// Name of the design that follows the device's colors (see theme.dart).
+const _systemDesign = 'System';
+
+/// Runs once: someone who used the app before Linewild and kept the default
+/// design (which followed the device's colors) keeps the device's colors.
+/// New users get the Linewild design.
+Future<void> migrateLinewildDesign(SharedPreferences prefs) async {
+  if (prefs.containsKey(kLinewildDesignCheckedKey)) return;
+  final usedBefore = prefs.getKeys().any((key) => !key.startsWith('linewild'));
+  final design = prefs.getString('design') ?? '';
+  if (usedBefore && design.isEmpty) {
+    await prefs.setString('design', _systemDesign);
+  }
+  await prefs.setBool(kLinewildDesignCheckedKey, true);
+}
+
 int _readBackupIntervalMinutes(SharedPreferences prefs) {
   final minutes =
       prefs.getInt('backup_interval_minutes') ?? kDefaultBackupIntervalMinutes;
@@ -809,6 +828,7 @@ sealed class ButterflySettings with _$ButterflySettings, LeapSettings {
               prefs.getString('theme_mode'),
               ThemeMode.system,
             )
+          // Light or dark follows the device until the user picks one.
           : .system,
       density: prefs.containsKey('theme_density')
           ? _enumByNameOr(

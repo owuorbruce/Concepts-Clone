@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:butterfly/actions/shortcuts.dart';
 import 'package:butterfly/api/connection_icon.dart';
 import 'package:butterfly/api/file_system.dart';
+import 'package:butterfly/api/links.dart';
 import 'package:butterfly/api/open.dart';
 import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/dialogs/input.dart';
@@ -20,6 +21,11 @@ import 'package:butterfly/settings/backup.dart';
 import 'package:butterfly/settings/connection.dart';
 import 'package:butterfly/theme.dart';
 import 'package:butterfly/views/amaze/shell.dart';
+import 'package:butterfly/views/about.dart';
+import 'package:butterfly/views/welcome.dart';
+import 'package:butterfly/views/amaze/wheel_geometry.dart';
+import 'package:butterfly/views/amaze/wheel_prefs.dart';
+import 'package:butterfly/theme/components/lw_effects.dart';
 import 'package:butterfly/visualizer/connection.dart';
 import 'package:butterfly/widgets/connection_icon_field.dart';
 import 'package:lw_sysapi/lw_sysapi.dart' show SystemFileDialogs;
@@ -47,18 +53,39 @@ part 'pages/connections.dart';
 part 'pages/data.dart';
 part 'pages/experiments.dart';
 part 'pages/general.dart';
+part 'pages/linewild.dart';
 part 'pages/inputs.dart';
 part 'pages/logs.dart';
 part 'pages/personalization.dart';
 part 'pages/view.dart';
 
+/// The settings pages before the Linewild regrouping, so a test can check
+/// that every setting is still reachable.
+@visibleForTesting
+final settingsPagesBeforeLinewild = <SettingsLeapPage<ButterflySettings>>[
+  _generalSettingsPage,
+  _dataSettingsPage,
+  _behaviorsSettingsPage,
+  _inputsSettingsPage,
+  _personalizationSettingsPage,
+  _viewSettingsPage,
+  _connectionsSettingsPage,
+  _experimentsSettingsPage,
+  _logsSettingsPage,
+];
+
+// Linewild groups: Drawing, Wheel, Canvas, Files, Behaviors, Appearance,
+// About. The
+// storage connections, experiments and logs stay at the top level after
+// them, so every setting keeps its number of taps.
 final settingsTree = SettingsLeapTree<ButterflySettings>({
-  'general': _generalSettingsPage,
-  'data': _dataSettingsPage,
+  'drawing': _drawingSettingsPage,
+  'wheel': _wheelSettingsPage,
+  'canvas': _canvasSettingsPage,
+  'files': _filesSettingsPage,
   'behaviors': _behaviorsSettingsPage,
-  'inputs': _inputsSettingsPage,
-  'personalization': _personalizationSettingsPage,
-  'view': _viewSettingsPage,
+  'appearance': _appearanceSettingsPage,
+  'about': _aboutSettingsPage,
   'connections': _connectionsSettingsPage,
   'experiments': _experimentsSettingsPage,
   'logs': _logsSettingsPage,

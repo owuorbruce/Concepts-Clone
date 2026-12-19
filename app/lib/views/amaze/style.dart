@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:butterfly/theme/components/components.dart';
+import 'package:butterfly/theme/wheel_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opacity of the tool wheel's surfaces at rest, so the canvas shows through
@@ -56,11 +58,28 @@ class AmazeStyle {
     );
   }
 
+  /// Linewild tokens for the editor chrome around the wheel (the Brush
+  /// Library, the Objects panel): green marks only the selected tile.
+  factory AmazeStyle.linewild(BuildContext context) {
+    final palette = LwPalette.of(context);
+    return AmazeStyle._(
+      accent: palette.accent,
+      onAccent: palette.onAccent,
+      surface: palette.raised,
+      surfaceVariant: palette.surface,
+      onSurface: palette.text,
+      muted: palette.textSecondary,
+      outline: palette.hairline,
+      shadow: const Color(0x00000000),
+    );
+  }
+
   /// Theme for the tool wheel, tool bar and their panels. It follows the
   /// app's light or dark [ColorScheme], with text and icons in its
   /// on-surface color so they read on the wheel's surfaces.
   static ThemeData instrumentTheme(BuildContext context) {
-    final base = Theme.of(context);
+    // The wheel keeps the pre-Linewild theme when the app provides it.
+    final base = LegacyWheelTheme.resolve(context);
     final scheme = base.colorScheme;
     final textTheme = base.textTheme.apply(
       bodyColor: scheme.onSurface,
@@ -102,7 +121,25 @@ class AmazeStyle {
   }
 }
 
-/// Rounded floating surface used by the dock and side panels.
+/// Panel for the Brush Library and the Objects panel. They are dense with
+/// text, so they are opaque: a drawing behind them never shows through.
+/// Content clips to the panel's corners.
+class LinewildGlassPanel extends StatelessWidget {
+  const LinewildGlassPanel({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LwPanel(
+    color: LwPalette.of(context).raised,
+    child: ClipRRect(
+      borderRadius: const BorderRadius.all(Radius.circular(LwRadii.panel)),
+      child: Material(type: MaterialType.transparency, child: child),
+    ),
+  );
+}
+
+/// Rounded floating surface used by the tool wheel's panels.
 class AmazeSurface extends StatelessWidget {
   const AmazeSurface({super.key, required this.child, this.radius = 20});
 

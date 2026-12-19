@@ -41,19 +41,18 @@ rm -rf build/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 mkdir -p build/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 
 # Copy files
-cp linux/rpm/linwood-butterfly.spec build/SPECS/linwood-butterfly.spec
-cp -r build/linux/${DIRECTORY_ARCH}/${BUILD_FLAVOR}/release/bundle build/SOURCES/linwood-butterfly-$RPM_VERSION
-chmod 755 build/SOURCES/linwood-butterfly-$RPM_VERSION/butterfly
-mv build/SOURCES/linwood-butterfly-$RPM_VERSION/butterfly build/SOURCES/linwood-butterfly-$RPM_VERSION/linwood-butterfly
-cp linux/rpm/linwood-butterfly.desktop build/SOURCES/linwood-butterfly-$RPM_VERSION/linwood-butterfly.desktop
+cp linux/rpm/linewild.spec build/SPECS/linewild.spec
+cp -r build/linux/${DIRECTORY_ARCH}/${BUILD_FLAVOR}/release/bundle build/SOURCES/linewild-$RPM_VERSION
+chmod 755 build/SOURCES/linewild-$RPM_VERSION/linewild
+cp linux/rpm/linewild.desktop build/SOURCES/linewild-$RPM_VERSION/linewild.desktop
 
 # Update the .spec file with the correct version without relying on line numbers.
-sed -i "s/^Version:.*/Version:        $RPM_VERSION/" build/SPECS/linwood-butterfly.spec
+sed -i "s/^Version:.*/Version:        $RPM_VERSION/" build/SPECS/linewild.spec
 
 # Create tarball
 cd build/SOURCES/
 # Fix .so files using patchelf
-cd linwood-butterfly-$RPM_VERSION/lib
+cd linewild-$RPM_VERSION/lib
 for file in *.so; do
   PATCHELF_OUTPUT=$(patchelf --print-rpath "$file")
   echo "Checking $file: $PATCHELF_OUTPUT"
@@ -66,11 +65,11 @@ for file in *.so; do
   patchelf --set-rpath '$ORIGIN' "$file"
 done
 cd ../../
-tar --create --file linwood-butterfly-$RPM_VERSION.tar.gz linwood-butterfly-$RPM_VERSION
+tar --create --file linewild-$RPM_VERSION.tar.gz linewild-$RPM_VERSION
 cd ../../
 
 # Build RPM
-QA_RPATHS=$[ 0x0001|0x0010 ] rpmbuild -bb build/SPECS/linwood-butterfly.spec --define "_topdir $(pwd)/build"
+QA_RPATHS=$[ 0x0001|0x0010 ] rpmbuild -bb build/SPECS/linewild.spec --define "_topdir $(pwd)/build"
 
 # Copy the RPM to the build folder
-cp build/RPMS/${RPM_ARCH}/linwood-butterfly-*.rpm build/linwood-butterfly-linux-${BINARY_ARCH}.rpm
+cp build/RPMS/${RPM_ARCH}/linewild-*.rpm build/linewild-linux-${BINARY_ARCH}.rpm

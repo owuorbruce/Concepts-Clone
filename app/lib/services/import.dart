@@ -825,7 +825,7 @@ class ImportService(
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Text(
                   '${executableMissing ? 'The xpstopdf command is not installed or cannot be started.' : 'xpstopdf could not convert “$fileName”.'}\n\n'
-                  'OneNote stores printed documents as XPS files. Butterfly '
+                  'OneNote stores printed documents as XPS files. Linewild '
                   'needs a PDF version to display these printouts.\n\n'
                   'Choose “Convert manually” to:\n'
                   '1. Export the original XPS file.\n'
@@ -876,7 +876,7 @@ class ImportService(
                   '${message == null ? '' : '$message\n\n'}'
                   '${exported ? 'The XPS export has been opened.' : 'Start by exporting the original XPS file.'}\n\n'
                   '1. Save “$safeName.xps” somewhere you can find it.\n'
-                  '2. Convert that file to PDF outside Butterfly.\n'
+                  '2. Convert that file to PDF outside Linewild.\n'
                   '3. Return here and choose “Select converted PDF”.\n\n'
                   'Canceling a file picker returns you to this dialog. '
                   'Skipping this file does not cancel the rest of the '
@@ -940,8 +940,7 @@ class ImportService(
               try {
                 convertedData = await converted.readAsBytes();
               } catch (error) {
-                message =
-                    'Butterfly could not read “${converted.name}”: $error';
+                message = 'Linewild could not read “${converted.name}”: $error';
                 continue;
               }
               if (!isPdfData(convertedData)) {

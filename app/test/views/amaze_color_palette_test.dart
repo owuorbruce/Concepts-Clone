@@ -333,7 +333,7 @@ void main() {
     expect(
       text,
       contains(
-        'COPIC is a trademark of Too Corporation. aMaze is not affiliated '
+        'COPIC is a trademark of Too Corporation. Linewild is not affiliated '
         'with or endorsed by Too Corporation. Digital colors are '
         'approximations.',
       ),

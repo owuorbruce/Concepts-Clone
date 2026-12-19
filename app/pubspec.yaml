@@ -147,7 +147,7 @@ dependencies:
 dev_dependencies:
   integration_test:
     sdk: flutter
-  #flutter_native_splash: ^2.4.0
+  flutter_native_splash: ^2.4.7
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
@@ -168,6 +168,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter-Variable.ttf
+    - family: Space Grotesk
+      fonts:
+        - asset: fonts/SpaceGrotesk-Variable.ttf
     - family: Noto Sans Arabic
       fonts:
         - asset: fonts/NotoSansArabic-Variable.ttf
@@ -181,6 +187,8 @@ flutter:
           style: italic
   assets:
     - images/amaze.png
+    - images/linewild_icon_1024.png
+    - images/linewild_icon_full.png
     - images/banner.png
     - images/banner.svg
     - images/file.ico
@@ -192,6 +200,8 @@ flutter:
     - templates/
     - defaults/
     - fonts/Comfortaa-LICENSE.txt
+    - fonts/Inter-LICENSE.txt
+    - fonts/SpaceGrotesk-LICENSE.txt
     - fonts/Roboto-LICENSE.txt
     - fonts/NotoSansArabic-LICENSE.txt
     - assets/palettes/copic_colors.json
@@ -226,10 +236,10 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/custom-fonts/#from-packages
 msix_config:
-  display_name: Linwood Butterfly
-  publisher_display_name: Linwood Development
-  identity_name: LinwoodDevelopment.linwood-butterfly
-  logo_path: images/logo.png
+  display_name: Linewild
+  publisher_display_name: Linewild contributors
+  identity_name: Linewild.linewild
+  logo_path: images/linewild_icon_1024.png
   capabilities: internetClientServer, webcam, documentsLibrary
   languages: en-us, af, ar, ca, cs, da, de, el, es, fi, fr, he, hi, hu, id, it, ja, ko, nl, no, pl, pt-br, pt, ro, ru, sr-Latn, sv, th, tr, uk, vi, zh-Hans, zh-Hant
   file_extension: .bfly, .tbfly, .pdf, .jpg, .jpeg, .png, .gif, .bmp, .ico, .md, .one, .onepkg
