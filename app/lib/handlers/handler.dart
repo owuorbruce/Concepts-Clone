@@ -31,7 +31,7 @@ import 'package:butterfly/services/export.dart';
 import 'package:butterfly/views/toolbar/polygon.dart';
 import 'package:butterfly/views/toolbar/wall.dart';
 import 'package:butterfly/views/amaze/floor_plan/floor_plan.dart';
-import 'package:butterfly/views/amaze/objects/object_history.dart';
+import 'package:butterfly/views/amaze/objects/object_pack_manager.dart';
 import 'package:butterfly/views/amaze/objects/object_store.dart';
 import 'package:butterfly/visualizer/tool.dart';
 import 'package:butterfly/views/zoom.dart' show formatZoomPercent;

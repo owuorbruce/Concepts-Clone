@@ -124,6 +124,51 @@ class ObjectHistory {
     return next;
   });
 
+  /// Moves the history of renamed objects (old id to new id) and drops
+  /// that of [removed] ones, keeping the order.
+  static Future<ObjectHistory> migrate({
+    Map<String, String> renamed = const {},
+    Set<String> removed = const {},
+  }) => _run(() async {
+    final current = changes.value;
+    Map<String, int> move(Map<String, int> values) => {
+      for (final MapEntry(:key, :value) in values.entries)
+        if (!removed.contains(key)) renamed[key] ?? key: value,
+    };
+    final next = ObjectHistory(
+      recent: <String>{
+        for (final id in current.recent)
+          if (!removed.contains(id)) renamed[id] ?? id,
+      }.toList(),
+      usage: move(current.usage),
+      lastUsed: move(current.lastUsed),
+    );
+    changes.value = next;
+    await _save(next, recent: true, usage: true);
+    return next;
+  });
+
+  /// Drops the history of every object [test] accepts, such as the
+  /// objects of a deleted pack.
+  static Future<ObjectHistory> forget(bool Function(String id) test) =>
+      _run(() async {
+        final current = changes.value;
+        final next = ObjectHistory(
+          recent: current.recent.where((id) => !test(id)).toList(),
+          usage: {
+            for (final MapEntry(:key, :value) in current.usage.entries)
+              if (!test(key)) key: value,
+          },
+          lastUsed: {
+            for (final MapEntry(:key, :value) in current.lastUsed.entries)
+              if (!test(key)) key: value,
+          },
+        );
+        changes.value = next;
+        await _save(next, recent: true, usage: true);
+        return next;
+      });
+
   /// Forgets the loaded history, for tests.
   @visibleForTesting
   static void resetForTest() {

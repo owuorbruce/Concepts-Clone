@@ -19,8 +19,14 @@ import 'object_favorites.dart';
 import 'object_history.dart';
 import 'object_info.dart';
 import 'object_library_settings.dart';
+import 'object_pack_actions.dart';
+import 'object_pack_manage.dart';
+import 'object_pack_manager.dart';
 import 'object_placement.dart';
 import 'object_store.dart';
+
+/// The largest info and favorite button on a tile: the touch target.
+const kObjectTileButtonMax = 44.0;
 
 /// Width of the object library on large screens.
 const kObjectLibraryWidth = 360.0;
@@ -238,6 +244,7 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
   void initState() {
     super.initState();
     ObjectHistory.changes.addListener(_onHistoryChanged);
+    objectLibraryChanges.addListener(_onLibraryChanged);
     _load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _scope.requestFocus();
@@ -248,11 +255,19 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
     if (mounted) setState(() => _history = ObjectHistory.changes.value);
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loadFailed = false;
-      _packs = null;
-    });
+  /// A pack or object was saved, changed or deleted: load again in place,
+  /// keeping the search, filters and scroll position.
+  void _onLibraryChanged() {
+    if (mounted) _load(quiet: true);
+  }
+
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet || _packs == null) {
+      setState(() {
+        _loadFailed = false;
+        _packs = null;
+      });
+    }
     final loadPacks = widget.loadPacks;
     final loadReport =
         widget.loadPackReport ??
@@ -288,6 +303,7 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
   @override
   void dispose() {
     ObjectHistory.changes.removeListener(_onHistoryChanged);
+    objectLibraryChanges.removeListener(_onLibraryChanged);
     _scope.dispose();
     _search.dispose();
     _scroll.dispose();
@@ -566,8 +582,77 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
         return _favorites.isFavorite(entry);
       },
       onShowPack: pack == null ? null : () => showObjectPackInfo(context, pack),
+      onPlace: () => widget.onPlace(entry),
+      actions: pack != null && pack.editable && pack.source == .user
+          ? _objectActions(entry)
+          : const [],
     );
   }
+
+  /// What can be done with a saved object of the user's own pack.
+  List<ObjectInfoAction> _objectActions(ObjectEntry entry) {
+    final loc = AppLocalizations.of(context);
+    ObjectInfoAction action(
+      String id,
+      String label,
+      IconData icon,
+      Future<Object?> Function(ObjectPackManager manager) run,
+    ) => ObjectInfoAction(
+      id: id,
+      label: label,
+      icon: icon,
+      onPressed: () => run(objectPackManagerOf(context)),
+    );
+    return [
+      action(
+        'rename',
+        loc.amazeObjectRename,
+        PhosphorIconsLight.textAa,
+        (manager) => renameObjectFlow(context, manager, entry),
+      ),
+      action(
+        'duplicate',
+        loc.amazeObjectDuplicate,
+        PhosphorIconsLight.copy,
+        (manager) => duplicateObjectFlow(context, manager, entry),
+      ),
+      action(
+        'category',
+        loc.amazeObjectChangeCategory,
+        PhosphorIconsLight.folderSimple,
+        (manager) => changeObjectCategoryFlow(context, manager, entry),
+      ),
+      action(
+        'copy',
+        loc.amazeObjectCopyToPack,
+        PhosphorIconsLight.copySimple,
+        (manager) => copyObjectToPackFlow(context, manager, entry),
+      ),
+      action(
+        'delete',
+        loc.amazeObjectDelete,
+        PhosphorIconsLight.trash,
+        (manager) => deleteObjectFlow(context, manager, entry),
+      ),
+    ];
+  }
+
+  Future<void> _managePacks() => showManagePacks(
+    context,
+    manager: objectPackManagerOf(context),
+    bundled: [
+      for (final pack in _packs ?? const <ObjectPack>[])
+        if (pack.source == .bundled) pack,
+    ],
+    hidden: {..._settings.hiddenPacks},
+    onSetHidden: (id, hidden) => _updateSettings(
+      (settings) => settings.copyWith(
+        hiddenPacks: hidden
+            ? {...settings.hiddenPacks, id}.toList()
+            : settings.hiddenPacks.where((other) => other != id).toList(),
+      ),
+    ),
+  );
 
   /// Favorite packs first, then the user's packs alphabetically, the
   /// bundled packs and the core pack; hidden packs are left out.
@@ -722,6 +807,34 @@ class _ObjectLibraryPanelState extends State<ObjectLibraryPanel> {
     };
     return MenuAnchor(
       menuChildren: [
+        MenuItemButton(
+          key: const ValueKey('amaze-objects-create-pack'),
+          leadingIcon: const PhosphorIcon(PhosphorIconsLight.plus),
+          onPressed: () =>
+              createPackFlow(context, objectPackManagerOf(context)),
+          child: Text(loc.amazeObjectCreatePack),
+        ),
+        MenuItemButton(
+          key: const ValueKey('amaze-objects-manage-packs'),
+          leadingIcon: const PhosphorIcon(PhosphorIconsLight.package),
+          onPressed: _managePacks,
+          child: Text(loc.amazeObjectManagePacks),
+        ),
+        MenuItemButton(
+          key: const ValueKey('amaze-objects-import-pack'),
+          leadingIcon: const PhosphorIcon(PhosphorIconsLight.downloadSimple),
+          onPressed: () =>
+              importPackFlow(context, objectPackManagerOf(context)),
+          child: Text(loc.amazeObjectImportPack),
+        ),
+        MenuItemButton(
+          key: const ValueKey('amaze-objects-export-packs'),
+          leadingIcon: const PhosphorIcon(PhosphorIconsLight.export),
+          onPressed: () =>
+              exportPacksFlow(context, objectPackManagerOf(context)),
+          child: Text(loc.amazeObjectExportPacks),
+        ),
+        const Divider(height: 1),
         SubmenuButton(
           key: const ValueKey('amaze-objects-density'),
           menuChildren: [
@@ -1713,52 +1826,65 @@ class _ObjectTile extends StatelessWidget {
     } else {
       tile = Tooltip(message: tooltip, excludeFromSemantics: true, child: tile);
     }
-    Widget corner(Widget child) => SizedBox.square(dimension: 32, child: child);
-    return Stack(
-      children: [
-        Positioned.fill(child: tile),
-        Positioned(
-          top: 0,
-          left: 0,
-          child: corner(
-            IconButton(
-              key: infoKey,
-              tooltip: loc.amazeObjectInfo,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-              onPressed: onInfo,
-              icon: PhosphorIcon(
-                PhosphorIconsLight.info,
-                size: 16,
-                color: style.muted,
+    // Each corner button gets half the tile's width, from 32 up to the
+    // 44 px touch target: 36 on compact, 40 on standard and 44 on large
+    // tiles. Two halves never overlap, and the middle of the tile stays
+    // free for placing and dragging.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = (constraints.maxWidth / 2)
+            .clamp(32.0, kObjectTileButtonMax)
+            .floorToDouble();
+        Widget corner(Widget child) =>
+            SizedBox.square(dimension: side, child: child);
+        final buttonSize = BoxConstraints.tightFor(width: side, height: side);
+        return Stack(
+          children: [
+            Positioned.fill(child: tile),
+            Positioned(
+              top: 0,
+              left: 0,
+              child: corner(
+                IconButton(
+                  key: infoKey,
+                  tooltip: loc.amazeObjectInfo,
+                  padding: EdgeInsets.zero,
+                  constraints: buttonSize,
+                  onPressed: onInfo,
+                  icon: PhosphorIcon(
+                    PhosphorIconsLight.info,
+                    size: 16,
+                    color: style.muted,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: corner(
-            IconButton(
-              key: starKey,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-              isSelected: favorite,
-              onPressed: onToggleFavorite,
-              icon: PhosphorIcon(
-                PhosphorIconsLight.star,
-                size: 16,
-                color: style.muted,
-              ),
-              selectedIcon: PhosphorIcon(
-                PhosphorIconsFill.star,
-                size: 16,
-                color: style.accent,
+            Positioned(
+              top: 0,
+              right: 0,
+              child: corner(
+                IconButton(
+                  key: starKey,
+                  padding: EdgeInsets.zero,
+                  constraints: buttonSize,
+                  isSelected: favorite,
+                  onPressed: onToggleFavorite,
+                  icon: PhosphorIcon(
+                    PhosphorIconsLight.star,
+                    size: 16,
+                    color: style.muted,
+                  ),
+                  selectedIcon: PhosphorIcon(
+                    PhosphorIconsFill.star,
+                    size: 16,
+                    color: style.accent,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }

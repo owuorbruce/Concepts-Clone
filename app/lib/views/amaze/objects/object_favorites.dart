@@ -79,6 +79,20 @@ class ObjectFavorites {
     return _copyWith(collapsed: next);
   }
 
+  /// Stores exactly [ids] as the favorite objects, in this order.
+  Future<ObjectFavorites> replaceFavorites(Iterable<String> ids) async {
+    final next = ids.toSet().toList();
+    await _store(kObjectFavoritesKey, next, favorites);
+    return _copyWith(favorites: next);
+  }
+
+  /// Stores exactly [ids] as the favorite packs.
+  Future<ObjectFavorites> replaceFavoritePacks(Iterable<String> ids) async {
+    final next = ids.toSet().toList();
+    await _store(kObjectFavoritePacksKey, next, favoritePacks);
+    return _copyWith(favoritePacks: next);
+  }
+
   /// Removes every favorite object and pack.
   Future<ObjectFavorites> clearFavorites() async {
     await _store(kObjectFavoritesKey, const [], favorites);

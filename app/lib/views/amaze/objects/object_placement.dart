@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' show Point, Rectangle;
 
 import 'package:butterfly/bloc/document_bloc.dart';
@@ -193,9 +194,38 @@ PenElement? _packWall(SvgElement element) {
   );
 }
 
+/// Counts a placement of [favoriteId] once the drawing holds every element
+/// of [placed]. A placement the drawing refuses is never counted.
+///
+/// Watches at most [maxStates] document states, so it never waits on a
+/// drawing that changes for other reasons; it sets no timer.
+void recordPlacementWhenAdded(
+  DocumentBloc bloc,
+  String favoriteId,
+  Iterable<PadElement> placed, {
+  int maxStates = 8,
+}) {
+  final ids = {...placed.map((e) => e.id).nonNulls};
+  if (ids.isEmpty) return;
+  var seen = 0;
+  late final StreamSubscription<DocumentState> subscription;
+  subscription = bloc.stream.listen((state) {
+    seen++;
+    if (state is DocumentLoadSuccess) {
+      final content = {...state.page.content.map((e) => e.id).nonNulls};
+      if (content.containsAll(ids)) {
+        subscription.cancel();
+        ObjectHistory.recordPlacement(favoriteId);
+        return;
+      }
+    }
+    if (seen >= maxStates) subscription.cancel();
+  }, onDone: () => subscription.cancel());
+}
+
 /// Adds [entry] to the current page and layer, centered on [worldCenter].
 ///
-/// This is one undo step.
+/// This is one undo step. Usage is counted once the drawing has it.
 void addObjectToCanvas(
   BuildContext context,
   ObjectEntry entry,
@@ -206,6 +236,7 @@ void addObjectToCanvas(
   if (state is! DocumentLoadSuccess) return;
   final elements = placeComponentAt(entry.component, worldCenter);
   if (elements.isEmpty) return;
+  recordPlacementWhenAdded(bloc, entry.favoriteId, elements);
   bloc.add(
     ElementsCreated(
       elements,
@@ -213,7 +244,6 @@ void addObjectToCanvas(
       layer: state.currentLayer,
     ),
   );
-  ObjectHistory.recordPlacement(entry.favoriteId);
 }
 
 /// Waits for a tap on a wall to place the door or window [entry]: switches

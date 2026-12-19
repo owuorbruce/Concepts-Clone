@@ -13,6 +13,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../../renderers/renderer.dart';
 import '../bloc/document_bloc.dart';
 import '../services/import.dart';
+import '../views/amaze/objects/object_pack_actions.dart';
 
 ContextMenuBuilder buildElementsContextMenu(
   DocumentBloc bloc,
@@ -22,8 +23,10 @@ ContextMenuBuilder buildElementsContextMenu(
   ClipboardManager clipboardManager,
   Offset position,
   List<Renderer<PadElement>> renderers,
-  Rect? rect,
-) {
+  Rect? rect, {
+  BuildContext? hostContext,
+  bool canReplaceObject = false,
+}) {
   final cubit = bloc.editorController;
   final settingsCubit = state.settingsCubit;
   final operations = {
@@ -219,6 +222,26 @@ ContextMenuBuilder buildElementsContextMenu(
           icon: const PhosphorIcon(PhosphorIconsLight.faders),
           label: AppLocalizations.of(context).properties,
         ),
+        ContextMenuItem(
+          onPressed: () {
+            // The selection stays, so it can be saved again or changed.
+            Navigator.of(context).pop(false);
+            saveSelectionAsObject(hostContext ?? context, bloc, [...renderers]);
+          },
+          icon: const PhosphorIcon(PhosphorIconsLight.plusCircle),
+          label: AppLocalizations.of(context).amazeObjectSaveAsObject,
+        ),
+        if (canReplaceObject)
+          ContextMenuItem(
+            onPressed: () {
+              Navigator.of(context).pop(false);
+              replaceSavedObjectFromSelection(hostContext ?? context, bloc, [
+                ...renderers,
+              ]);
+            },
+            icon: const PhosphorIcon(PhosphorIconsLight.arrowsClockwise),
+            label: AppLocalizations.of(context).amazeObjectReplaceSaved,
+          ),
         ...buildGeneralAreaContextMenu(
           bloc,
           Area(
@@ -228,6 +251,8 @@ ContextMenuBuilder buildElementsContextMenu(
           ),
           settingsCubit,
           renderers.map((e) => e.element).toList(),
+          // Save as Object replaces Add to pack for a selection.
+          showAddToPack: false,
         )(context),
       ],
     ];

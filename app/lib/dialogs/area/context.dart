@@ -138,6 +138,7 @@ ContextMenuBuilder buildGeneralAreaContextMenu(
   SettingsCubit settingsCubit,
   List<PadElement> elements, {
   bool pop = true,
+  bool showAddToPack = true,
 }) =>
     (context) => [
       ContextMenuItem(
@@ -233,12 +234,13 @@ ContextMenuBuilder buildGeneralAreaContextMenu(
           ),
         ],
       ),
-      ContextMenuItem(
-        icon: const PhosphorIcon(PhosphorIconsLight.plusCircle),
-        label: AppLocalizations.of(context).addToPack,
-        onPressed: () async {
-          if (pop) Navigator.of(context).pop();
-          addToPack(context, bloc, settingsCubit, elements, area.rect);
-        },
-      ),
+      if (showAddToPack)
+        ContextMenuItem(
+          icon: const PhosphorIcon(PhosphorIconsLight.plusCircle),
+          label: AppLocalizations.of(context).addToPack,
+          onPressed: () async {
+            if (pop) Navigator.of(context).pop();
+            addToPack(context, bloc, settingsCubit, elements, area.rect);
+          },
+        ),
     ];

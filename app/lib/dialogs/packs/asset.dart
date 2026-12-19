@@ -12,6 +12,7 @@ import 'package:material_leap/l10n/leap_localizations.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../bloc/document_bloc.dart';
+import '../../views/amaze/objects/object_pack_manager.dart';
 import 'pack.dart';
 
 class AssetDialog extends StatefulWidget {
@@ -219,4 +220,6 @@ Future<void> addToPack(
     ButterflyComponent(elements: transformed, thumbnail: thumbnail),
   );
   await packSystem.updateFile(result.namespace, pack);
+  // The Objects panel shows the new object without a restart.
+  objectLibraryChanges.value++;
 }

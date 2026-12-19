@@ -337,7 +337,11 @@ void main() {
     final size = tester.getSize(_tile(id, 'Sofa'));
     expect(size.width, greaterThanOrEqualTo(80));
     expect(size.height, greaterThanOrEqualTo(96));
-    expect(tester.getSize(_star(id, 'Sofa')), const Size(32, 32));
+    // Half the tile's width, up to the 44 px touch target.
+    final star = tester.getSize(_star(id, 'Sofa'));
+    expect(star.width, star.height);
+    expect(star.width, greaterThanOrEqualTo(40));
+    expect(star.width, lessThanOrEqualTo(44));
   });
 
   testWidgets('search matches name, category and pack name', (tester) async {

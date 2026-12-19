@@ -746,6 +746,14 @@ class SelectHandler extends Handler<SelectTool> {
     }
     context.refresh();
     final buildContext = context.buildContext;
+    var canReplaceObject = false;
+    if (_selected.isNotEmpty) {
+      try {
+        canReplaceObject = await ObjectPackManager(
+          buildContext.read<ButterflyFileSystem>(),
+        ).hasEditableObjects();
+      } catch (_) {}
+    }
     if (buildContext.mounted) {
       final result = await showContextMenu<bool>(
         context: buildContext,
@@ -759,6 +767,8 @@ class SelectHandler extends Handler<SelectTool> {
           localPosition,
           _selected,
           getSelectionRect(),
+          hostContext: buildContext,
+          canReplaceObject: canReplaceObject,
         ),
       );
       if (result ?? false) {

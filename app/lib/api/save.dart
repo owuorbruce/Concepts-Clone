@@ -76,13 +76,14 @@ Future<void> exportZip(
   BuildContext context,
   Uint8List bytes, [
   bool share = false,
+  String? fileName,
 ]) => exportFile(
   context: context,
   bytes: bytes,
   mimeType: 'application/zip',
   uniformTypeIdentifier: 'public.zip-archive',
   share: share,
-  fileName: 'output.zip',
+  fileName: '${sanitizeExportFileName(fileName)}.zip',
   label: AppLocalizations.of(context).export,
 );
 
@@ -91,6 +92,7 @@ Future<void> exportData(
   NoteData data, {
   bool share = false,
   bool isTextBased = false,
+  String? fileName,
 }) => exportFile(
   context: context,
   bytes: isTextBased ? data.exportAsTextBytes() : data.exportAsBytes(),
@@ -99,7 +101,8 @@ Future<void> exportData(
       ? 'dev.linwood.butterfly.textnote'
       : 'dev.linwood.butterfly.note',
   share: share,
-  fileName: isTextBased ? 'output.tbfly' : 'output.bfly',
+  fileName:
+      '${sanitizeExportFileName(fileName)}.${isTextBased ? 'tbfly' : 'bfly'}',
   label: AppLocalizations.of(context).export,
 );
 

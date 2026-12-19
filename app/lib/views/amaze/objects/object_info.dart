@@ -198,6 +198,8 @@ Future<void> showObjectInfo(
   required ObjectLengthUnit unit,
   required Future<bool> Function() onToggleFavorite,
   VoidCallback? onShowPack,
+  VoidCallback? onPlace,
+  List<ObjectInfoAction> actions = const [],
 }) {
   final view = ObjectInfoView(
     entry: entry,
@@ -206,6 +208,8 @@ Future<void> showObjectInfo(
     unit: unit,
     onToggleFavorite: onToggleFavorite,
     onShowPack: onShowPack,
+    onPlace: onPlace,
+    actions: actions,
   );
   if (MediaQuery.sizeOf(context).width >= kObjectInfoDialogBreakpoint) {
     return showLwDialog(
@@ -239,6 +243,24 @@ Future<void> showObjectInfo(
   );
 }
 
+/// An action on a saved object, shown in its info. The info closes
+/// before [onPressed] runs.
+@immutable
+class ObjectInfoAction {
+  const ObjectInfoAction({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  /// Names the action in keys: `('amaze-object-info-action', id)`.
+  final String id;
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+}
+
 /// The preview and the facts of one object.
 class ObjectInfoView extends StatefulWidget {
   const ObjectInfoView({
@@ -249,6 +271,8 @@ class ObjectInfoView extends StatefulWidget {
     required this.unit,
     required this.onToggleFavorite,
     this.onShowPack,
+    this.onPlace,
+    this.actions = const [],
   });
 
   final ObjectEntry entry;
@@ -256,6 +280,12 @@ class ObjectInfoView extends StatefulWidget {
   final ObjectLengthUnit unit;
   final Future<bool> Function() onToggleFavorite;
   final VoidCallback? onShowPack;
+
+  /// Places the object; the info closes first.
+  final VoidCallback? onPlace;
+
+  /// Changes to a saved object of the user's own pack, in a menu.
+  final List<ObjectInfoAction> actions;
 
   @override
   State<ObjectInfoView> createState() => _ObjectInfoViewState();
@@ -273,6 +303,12 @@ class _ObjectInfoViewState extends State<ObjectInfoView> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Closes the info, then runs [action].
+  void _closeThen(VoidCallback action) {
+    Navigator.of(context).maybePop();
+    action();
   }
 
   @override
@@ -335,6 +371,13 @@ class _ObjectInfoViewState extends State<ObjectInfoView> {
           spacing: 8,
           runSpacing: 8,
           children: [
+            if (widget.onPlace case final onPlace? when widget.editable)
+              LwButton.primary(
+                key: const ValueKey('amaze-object-info-place'),
+                label: loc.amazeObjectPlace,
+                icon: const PhosphorIcon(PhosphorIconsLight.plus, size: 18),
+                onPressed: () => _closeThen(onPlace),
+              ),
             LwButton(
               key: const ValueKey('amaze-object-info-favorite'),
               label: _favorite
@@ -351,6 +394,28 @@ class _ObjectInfoViewState extends State<ObjectInfoView> {
                 key: const ValueKey('amaze-object-info-pack'),
                 label: loc.amazeObjectPackInfo,
                 onPressed: onShowPack,
+              ),
+            if (widget.actions.isNotEmpty)
+              MenuAnchor(
+                menuChildren: [
+                  for (final action in widget.actions)
+                    MenuItemButton(
+                      key: ValueKey(('amaze-object-info-action', action.id)),
+                      leadingIcon: PhosphorIcon(action.icon),
+                      onPressed: () => _closeThen(action.onPressed),
+                      child: Text(action.label),
+                    ),
+                ],
+                builder: (context, controller, _) => IconButton(
+                  key: const ValueKey('amaze-object-info-more'),
+                  tooltip: loc.amazeObjectMoreActions,
+                  icon: const PhosphorIcon(
+                    PhosphorIconsLight.dotsThreeVertical,
+                  ),
+                  onPressed: () => controller.isOpen
+                      ? controller.close()
+                      : controller.open(),
+                ),
               ),
           ],
         ),

@@ -721,13 +721,37 @@ void main() {
       final size = tester.getSize(_tile('a', 'Sofa'));
       expect(size.width, greaterThanOrEqualTo(72));
       expect(size.height, 96);
-      expect(tester.getSize(_star('a', 'Sofa')), const Size(32, 32));
-      expect(tester.getSize(_info('a', 'Sofa')), const Size(32, 32));
+      for (final button in [_star('a', 'Sofa'), _info('a', 'Sofa')]) {
+        final side = tester.getSize(button);
+        expect(side.width, side.height);
+        expect(side.width, greaterThanOrEqualTo(36));
+        expect(side.width, lessThanOrEqualTo(size.width / 2));
+      }
       // The info and star buttons don't overlap.
       expect(
         tester.getTopRight(_info('a', 'Sofa')).dx,
         lessThanOrEqualTo(tester.getTopLeft(_star('a', 'Sofa')).dx),
       );
+    });
+  });
+
+  group('G04 tile buttons', () {
+    testWidgets('large tiles give each button the full touch target', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({kObjectDensityKey: 'large'});
+      await pumpPanel(tester, [
+        _pack('a', ['Sofa', 'Chair']),
+      ]);
+      final tile = tester.getRect(_tile('a', 'Sofa'));
+      final star = tester.getRect(_star('a', 'Sofa'));
+      final info = tester.getRect(_info('a', 'Sofa'));
+      expect(star.size, const Size(44, 44));
+      expect(info.size, const Size(44, 44));
+      expect(info.overlaps(star), isFalse);
+      // The middle of the tile, where a drag starts, is free.
+      expect(star.contains(tile.center), isFalse);
+      expect(info.contains(tile.center), isFalse);
     });
   });
 
