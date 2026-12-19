@@ -481,7 +481,8 @@ void main() {
       find.descendant(
         of: _tile(id, 'Sofa'),
         matching: find.byWidgetPredicate(
-          (w) => w is Tooltip && w.message == "This drawing can't be edited",
+          (w) =>
+              w is Tooltip && w.message == "Sofa\nThis drawing can't be edited",
         ),
       ),
       findsOneWidget,

@@ -293,6 +293,7 @@ class WallHandler extends Handler<WallTool> with ColoredHandler {
     context.getDocumentBloc().add(
       ElementsChanged({id: replacement}, pageName: state.pageName),
     );
+    ObjectHistory.recordPlacement(entry.favoriteId);
     disarmOpening();
     final bloc = context.getDocumentBloc();
     bloc.editorController.toolCubit.resetTemporaryHandler(

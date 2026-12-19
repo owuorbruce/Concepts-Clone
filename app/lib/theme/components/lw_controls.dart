@@ -228,7 +228,12 @@ class LwTextField extends StatelessWidget {
     this.search = false,
     this.autofocus = false,
     this.focusNode,
+    this.clearTooltip,
   });
+
+  /// With a [controller], an X button that clears the field shows while it
+  /// has text; this is its tooltip. Without it there is no X button.
+  final String? clearTooltip;
 
   final TextEditingController? controller;
   final String? hint;
@@ -240,20 +245,42 @@ class LwTextField extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    textInputAction: search ? TextInputAction.search : null,
-    decoration: InputDecoration(
-      hintText: hint,
-      labelText: label,
-      isDense: true,
-      prefixIcon: search
-          ? const PhosphorIcon(PhosphorIconsLight.magnifyingGlass, size: 20)
-          : null,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final controller = this.controller;
+    final clearTooltip = this.clearTooltip;
+    Widget field(Widget? suffix) => TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      textInputAction: search ? TextInputAction.search : null,
+      decoration: InputDecoration(
+        hintText: hint,
+        labelText: label,
+        isDense: true,
+        prefixIcon: search
+            ? const PhosphorIcon(PhosphorIconsLight.magnifyingGlass, size: 20)
+            : null,
+        suffixIcon: suffix,
+      ),
+    );
+    if (controller == null || clearTooltip == null) return field(null);
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) => field(
+        value.text.isEmpty
+            ? null
+            : IconButton(
+                key: const ValueKey('lw-text-field-clear'),
+                tooltip: clearTooltip,
+                onPressed: () {
+                  controller.clear();
+                  onChanged?.call('');
+                },
+                icon: const PhosphorIcon(PhosphorIconsLight.x, size: 18),
+              ),
+      ),
+    );
+  }
 }

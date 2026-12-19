@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'icons.dart';
+import 'search_text.dart';
 
 /// Prefix of the display icon of tools made from the brush library.
 const kLibraryIconPrefix = 'amaze.';
@@ -517,10 +518,10 @@ enum ToolFamily {
 
   /// Whether [query] matches this family's name or description.
   bool matches(AppLocalizations loc, String query) {
-    final q = query.trim().toLowerCase();
+    final q = normalizeSearch(query);
     if (q.isEmpty) return true;
-    return getLocalizedName(loc).toLowerCase().contains(q) ||
-        getLocalizedInfo(loc).toLowerCase().contains(q);
+    return searchMatches(getLocalizedName(loc), q) ||
+        searchMatches(getLocalizedInfo(loc), q);
   }
 }
 

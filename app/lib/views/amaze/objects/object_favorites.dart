@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'object_library_settings.dart';
 import 'object_store.dart';
 
 /// Favorite objects, stored as `<packId>|<key>`.
@@ -14,8 +15,10 @@ const kObjectCollapsedKey = 'amaze.objects.collapsed';
 
 /// The object library's favorites and collapsed packs.
 ///
-/// Each toggle stores the changed list in the shared preferences and returns
-/// the new state.
+/// Each change stores the changed list in the shared preferences and returns
+/// the new state. If the preferences don't take it, the stored list is put
+/// back as it was and an [ObjectPreferencesWriteException] is thrown, so the
+/// caller keeps the old state and can tell the user.
 @immutable
 class ObjectFavorites {
   const ObjectFavorites({
@@ -53,20 +56,34 @@ class ObjectFavorites {
 
   Future<ObjectFavorites> toggleFavorite(ObjectEntry entry) async {
     final next = _toggled(favorites, entry.favoriteId);
-    await _store(kObjectFavoritesKey, next);
+    await _store(kObjectFavoritesKey, next, favorites);
     return _copyWith(favorites: next);
   }
 
   Future<ObjectFavorites> toggleFavoritePack(String packId) async {
     final next = _toggled(favoritePacks, packId);
-    await _store(kObjectFavoritePacksKey, next);
+    await _store(kObjectFavoritePacksKey, next, favoritePacks);
     return _copyWith(favoritePacks: next);
   }
 
   Future<ObjectFavorites> toggleCollapsed(String packId) async {
     final next = _toggled(collapsed, packId);
-    await _store(kObjectCollapsedKey, next);
+    await _store(kObjectCollapsedKey, next, collapsed);
     return _copyWith(collapsed: next);
+  }
+
+  /// Collapses exactly [packIds].
+  Future<ObjectFavorites> setCollapsed(Iterable<String> packIds) async {
+    final next = packIds.toSet().toList();
+    await _store(kObjectCollapsedKey, next, collapsed);
+    return _copyWith(collapsed: next);
+  }
+
+  /// Removes every favorite object and pack.
+  Future<ObjectFavorites> clearFavorites() async {
+    await _store(kObjectFavoritesKey, const [], favorites);
+    await _store(kObjectFavoritePacksKey, const [], favoritePacks);
+    return _copyWith(favorites: const [], favoritePacks: const []);
   }
 
   ObjectFavorites _copyWith({
@@ -84,8 +101,23 @@ class ObjectFavorites {
       ? list.where((e) => e != value).toList()
       : [...list, value];
 
-  static Future<void> _store(String key, List<String> value) async {
+  /// Replaces the shared preferences write, so tests can make it fail.
+  @visibleForTesting
+  static Future<bool> Function(String key, List<String> value)? debugWrite;
+
+  static Future<void> _store(
+    String key,
+    List<String> value,
+    List<String> previous,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(key, value);
+    final write = debugWrite ?? prefs.setStringList;
+    if (await write(key, value)) return;
+    // The preferences may already hold the new list in memory; put the old
+    // one back so what is stored matches what the library shows.
+    try {
+      await prefs.setStringList(key, previous);
+    } catch (_) {}
+    throw ObjectPreferencesWriteException(key);
   }
 }

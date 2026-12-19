@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../floor_plan/floor_plan.dart';
+import 'object_history.dart';
 import 'object_store.dart';
 
 /// The scale that fits [sourceRect] into [targetRect].
@@ -94,6 +95,21 @@ List<PadElement> placeComponentAt(
 List<PadElement>? svgObjectToStrokes(SvgElement element) {
   final wall = _packWall(element);
   if (wall != null) return [wall];
+  final strokes = _svgStrokes(element);
+  if (strokes == null) return null;
+  return [
+    for (final stroke in strokes)
+      stroke.copyWith(
+        id: createUniqueId(),
+        extra: element.extra,
+        collection: element.collection,
+      ),
+  ];
+}
+
+/// The SVG of [element] as pen strokes drawn into its box, without ids, or
+/// null if it can't be converted.
+List<PenElement>? _svgStrokes(SvgElement element) {
   const prefix = 'data:image/svg+xml';
   if (!element.source.startsWith(prefix) || element.rotation != 0) {
     return null;
@@ -112,36 +128,50 @@ List<PadElement>? svgObjectToStrokes(SvgElement element) {
   } else if (constraints != null) {
     return null;
   }
-  final strokes = svgToPenElements(
+  return svgToPenElements(
     svg,
     Rectangle(element.position.x, element.position.y, width, height),
   );
-  if (strokes == null) return null;
-  return [
-    for (final stroke in strokes)
-      stroke.copyWith(
-        id: createUniqueId(),
-        extra: element.extra,
-        collection: element.collection,
-      ),
-  ];
 }
 
-/// A pack object tagged as a wall, as a valid floor plan wall on the same
-/// rectangle, so snapping, doors and rooms work with it; else null.
-PenElement? _packWall(SvgElement element) {
+final _staysPicture = Expando<bool>('objectStaysPicture');
+
+/// Whether placing [component] keeps a picture (an [SvgElement]) that
+/// [svgObjectToStrokes] can't turn into strokes, so it can't be erased in
+/// parts.
+///
+/// This only reads the component: no ids are made and nothing is placed.
+/// The answer is remembered per component instance; components are
+/// immutable, so changed contents are a new instance with its own answer.
+bool objectStaysPicture(ButterflyComponent component) =>
+    _staysPicture[component] ??= component.elements.any(
+      (element) =>
+          element is SvgElement &&
+          !_isPackWall(element) &&
+          _svgStrokes(element) == null,
+    );
+
+/// Whether [element] is a pack object tagged as a wall that [_packWall]
+/// turns into a floor plan wall.
+bool _isPackWall(SvgElement element) {
   if (element.extra[kWallExtraKey] is! Map || element.rotation != 0) {
-    return null;
+    return false;
   }
   if (element.constraints case final constraints?
       when constraints is! ScaledElementConstraints ||
           constraints.scaleX != 1 ||
           constraints.scaleY != 1) {
-    return null;
+    return false;
   }
+  return element.width > 0 && element.height > 0;
+}
+
+/// A pack object tagged as a wall, as a valid floor plan wall on the same
+/// rectangle, so snapping, doors and rooms work with it; else null.
+PenElement? _packWall(SvgElement element) {
+  if (!_isPackWall(element)) return null;
   final x = element.position.x, y = element.position.y;
   final width = element.width, height = element.height;
-  if (width <= 0 || height <= 0) return null;
   // The wall runs along the longer side; its rectangle reaches half the
   // thickness past each end of the centerline.
   final horizontal = width >= height;
@@ -183,6 +213,7 @@ void addObjectToCanvas(
       layer: state.currentLayer,
     ),
   );
+  ObjectHistory.recordPlacement(entry.favoriteId);
 }
 
 /// Waits for a tap on a wall to place the door or window [entry]: switches

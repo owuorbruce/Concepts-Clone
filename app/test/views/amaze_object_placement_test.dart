@@ -13,6 +13,7 @@ import 'package:butterfly/services/font.dart';
 import 'package:butterfly/src/generated/i18n/app_localizations.dart';
 import 'package:butterfly/theme.dart';
 import 'package:butterfly/views/main.dart';
+import 'package:butterfly/views/amaze/objects/object_history.dart';
 import 'package:butterfly/views/amaze/objects/object_placement.dart';
 import 'package:butterfly/views/amaze/shell.dart';
 import 'package:butterfly_api/butterfly_api.dart';
@@ -218,6 +219,7 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'amaze.toolWheel.diameter': 320.0,
       });
+      ObjectHistory.resetForTest();
       settingsCubit = MockSettingsCubit();
       fileSystem = MockButterflyFileSystem(settingsCubit: settingsCubit);
       windowCubit = WindowCubit(fullScreen: false);
@@ -440,6 +442,10 @@ void main() {
         expect(rect.center, offsetMoreOrLessEquals(expected, epsilon: 0.5));
         expect(rect.size, const Size(100, 50));
         expect(find.byKey(_panel), findsOneWidget);
+        // A successful placement is remembered once.
+        final history = (await tester.runAsync(ObjectHistory.load))!;
+        expect(history.recent, hasLength(1));
+        expect(history.usageOf(history.recent.single), 1);
 
         // The wheel's undo button is under the panel here.
         observer.bloc!.sendUndo();
@@ -506,6 +512,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(observer.created, isEmpty);
       expect(shapes(), hasLength(before));
+      // A cancelled drag is not a placement.
+      final history = (await tester.runAsync(ObjectHistory.load))!;
+      expect(history.recent, isEmpty);
+      expect(history.usage, isEmpty);
     });
 
     testWidgets('a placed SVG object is one undo step of pen strokes', (

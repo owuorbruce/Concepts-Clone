@@ -17,6 +17,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'icons.dart';
 import 'library.dart';
 import 'style.dart';
+import 'search_text.dart';
 import 'test_pad.dart';
 import 'tool_preview.dart';
 import 'tool_slots.dart';
@@ -61,6 +62,25 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
   bool _marketOpen = false;
   LibraryEntry? _openPack;
   String _query = '';
+  final _search = TextEditingController();
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    final changed = normalizeSearch(value) != normalizeSearch(_query);
+    setState(() => _query = value);
+    if (!changed) return;
+    // A new search starts at the top of the results.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
 
   /// The "More tools" tile picked last, for the info line.
   ToolFamily? _picked;
@@ -206,15 +226,20 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
       );
     }
 
-    final query = _query.trim().toLowerCase();
+    final query = normalizeSearch(_query);
     final List<Widget> content;
     if (query.isNotEmpty) {
       final entries = [
         for (final entry in LibraryEntry.values)
-          if (entry.getLocalizedName(loc).toLowerCase().contains(query) ||
-              (entry.brushDefinition?.name.toLowerCase().contains(query) ??
-                  false))
+          if (searchMatches(entry.getLocalizedName(loc), query) ||
+              searchMatches(entry.brushDefinition?.name, query))
             entry,
+      ];
+      // Every brush inside a pack, found by its own name.
+      final packBrushes = [
+        for (final pack in LibraryEntry.values)
+          for (final id in pack.packBrushIds)
+            if (searchMatches(brushById(id)?.name ?? id, query)) (pack, id),
       ];
       final found = [
         if (widget.onSelectTool != null)
@@ -232,11 +257,32 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
           ),
         ],
         ?packSheet(entries.contains(_openPack)),
+        if (packBrushes.isNotEmpty) ...[
+          label(loc.amazeInBrushPacks),
+          GridView.count(
+            key: const ValueKey('amaze-library-pack-results'),
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.8,
+            children: [
+              for (final (pack, id) in packBrushes)
+                _PackBrushTile(
+                  brushId: id,
+                  selected: current == pack && id == currentBrush,
+                  style: style,
+                  onSelect: (id) => _selectPackBrush(pack, id),
+                ),
+            ],
+          ),
+        ],
         if (found.isNotEmpty) ...[
           label(loc.amazeMoreTools),
           families(found, key: const ValueKey('amaze-library-more-tools')),
         ],
-        if (entries.isEmpty && found.isEmpty)
+        if (entries.isEmpty && packBrushes.isEmpty && found.isEmpty)
           Padding(
             key: const ValueKey('amaze-library-no-results'),
             padding: const EdgeInsets.all(24),
@@ -308,14 +354,17 @@ class _BrushLibrarySidebarState extends State<BrushLibrarySidebar> {
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
               child: LwTextField(
                 key: const ValueKey('amaze-library-search'),
-                onChanged: (value) => setState(() => _query = value),
+                controller: _search,
+                onChanged: _onQueryChanged,
                 search: true,
                 hint: loc.amazeSearchTools,
+                clearTooltip: loc.amazeClearSearch,
               ),
             ),
             Expanded(
               child: ListView(
                 key: const ValueKey('amaze-library-scroll'),
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
                 children: content,
               ),

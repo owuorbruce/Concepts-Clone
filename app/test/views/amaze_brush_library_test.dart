@@ -675,4 +675,79 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(minutes: 1));
   });
+
+  testWidgets('F09: a brush inside a pack is found by its own name and goes '
+      'in the slot', (tester) async {
+    await tester.runAsync(loadBrushRegistry);
+    setScreen(tester, tall);
+    await openEditor(tester);
+    final slot = slotOf<PenTool>();
+    await openLibrary(tester, slot);
+    const brush = 'amaze.ink.woodGrain';
+    final name = brushById(brush)!.name;
+    await tester.enterText(
+      find.byKey(const ValueKey('amaze-library-search')),
+      name.toLowerCase(),
+    );
+    await tester.pumpAndSettle();
+    final results = find.byKey(const ValueKey('amaze-library-pack-results'));
+    expect(results, findsOneWidget);
+    final pick = find.descendant(
+      of: results,
+      matching: find.byKey(const ValueKey(('amaze-library-pack-brush', brush))),
+    );
+    expect(pick, findsOneWidget);
+    await tester.tap(pick);
+    await pumpUntil(tester, () {
+      final tool = slotTool(slot);
+      return tool is PenTool && tool.property.brush == brush;
+    }, 'pack brush from search in slot');
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('F01, F04 and F11: the search clears with X, ignores '
+      'punctuation and starts at the top', (tester) async {
+    setScreen(tester, const Size(1280, 800));
+    await openEditor(tester);
+    await openLibrary(tester, slotOf<PenTool>());
+    final search = find.byKey(const ValueKey('amaze-library-search'));
+    final clear = find.byKey(const ValueKey('lw-text-field-clear'));
+    final scrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey('amaze-library-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    ScrollPosition position() =>
+        tester.state<ScrollableState>(scrollable).position;
+
+    // F11: scrolled down, a new search jumps back to the top.
+    expect(position().maxScrollExtent, greaterThan(0));
+    position().jumpTo(position().maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(position().pixels, greaterThan(0));
+    expect(clear, findsNothing);
+
+    // F04: punctuation and extra spaces don't matter.
+    await tester.enterText(search, '  pattern -- fill ');
+    await tester.pumpAndSettle();
+    expect(_toolTile(ToolFamily.patternFill), findsOneWidget);
+    expect(position().pixels, 0);
+    final firstBasic = find.byKey(
+      ValueKey((
+        'amaze-library-item',
+        LibraryEntry.of(LibrarySection.basics).first.name,
+      )),
+    );
+    expect(firstBasic, findsNothing);
+
+    // F01: the X empties the field and shows the whole library again.
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(clear, findsNothing);
+    expect(firstBasic, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(minutes: 1));
+  });
 }

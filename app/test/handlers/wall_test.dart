@@ -9,6 +9,7 @@ import 'package:butterfly/handlers/handler.dart';
 import 'package:butterfly/models/viewport.dart';
 import 'package:butterfly/src/generated/i18n/app_localizations.dart';
 import 'package:butterfly/views/amaze/floor_plan/floor_plan.dart';
+import 'package:butterfly/views/amaze/objects/object_history.dart';
 import 'package:butterfly/views/amaze/objects/object_placement.dart';
 import 'package:butterfly/views/amaze/objects/object_store.dart';
 import 'package:butterfly_api/butterfly_api.dart';
@@ -21,6 +22,7 @@ import 'package:lw_file_system/lw_file_system.dart';
 import 'package:material_leap/material_leap.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/mocks.dart';
 
@@ -101,6 +103,8 @@ void main() {
     previousObserver = Bloc.observer;
     Bloc.observer = observer;
     disarmOpening();
+    SharedPreferences.setMockInitialValues({});
+    ObjectHistory.resetForTest();
   });
 
   tearDown(() async {
@@ -350,6 +354,10 @@ void main() {
       await tap(tester, handler, const Offset(60 * _inch, 3 * _inch));
       expect(observer.count<ElementsChanged>(), 1);
       expect(armedOpening.value, isNull);
+      // A door that went into a wall counts as a placement.
+      final history = (await tester.runAsync(ObjectHistory.load))!;
+      expect(history.recent, [entry.favoriteId]);
+      expect(history.usageOf(entry.favoriteId), 1);
       expect(content().where((e) => e.id == 'wall-0'), isEmpty);
       final pieces = walls()
           .where(
@@ -391,6 +399,9 @@ void main() {
       await tap(tester, handler, const Offset(60 * _inch, 48 * _inch));
       expect(observer.count<ElementsChanged>(), 0);
       expect(armedOpening.value, entry);
+      // Still waiting for a wall: nothing was placed.
+      final history = (await tester.runAsync(ObjectHistory.load))!;
+      expect(history.usage, isEmpty);
     });
 
     testWidgets('with a door in place a tap inside still finds the room', (

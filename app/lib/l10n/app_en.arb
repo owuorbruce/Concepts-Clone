@@ -1951,6 +1951,405 @@
   "amazeActionBadge": "Action",
   "amazeSearchTools": "Search brushes and tools",
   "amazeNoResults": "Nothing found",
+  "amazeClearSearch": "Clear search",
+  "@amazeClearSearch": {
+    "description": "Tooltip of the X button that empties a search field in the Brush Library or the Objects panel."
+  },
+  "amazeInBrushPacks": "In brush packs",
+  "@amazeInBrushPacks": {
+    "description": "Heading above brushes from brush packs that match a Brush Library search."
+  },
+  "amazeObjectCountFiltered": "{shown} of {total}",
+  "@amazeObjectCountFiltered": {
+    "description": "Count next to an object pack's name while searching: objects that match, of all in the pack.",
+    "placeholders": {
+      "shown": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "amazeObjectPacksFailed": "{count, plural, =1{1 pack could not be loaded: {names}} other{{count} packs could not be loaded: {names}}}",
+  "@amazeObjectPacksFailed": {
+    "description": "Warning in the Objects panel when object packs fail to load.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "names": {
+        "type": "String",
+        "example": "Garden, Kitchen"
+      }
+    }
+  },
+  "amazeObjectsLoadFailed": "The objects could not be loaded.",
+  "@amazeObjectsLoadFailed": {
+    "description": "Message in the Objects panel when it cannot load at all."
+  },
+  "amazeTryAgain": "Try again",
+  "@amazeTryAgain": {
+    "description": "Button that loads the Objects panel again after it failed."
+  },
+  "amazeObjectPlacementHint": "Tap an object to place it in the middle of the view, or drag it onto the canvas. On a touch screen, hold it first, then drag.",
+  "@amazeObjectPlacementHint": {
+    "description": "Hint at the top of the Objects panel."
+  },
+  "amazeObjectGoesInWall": "Goes into a wall",
+  "@amazeObjectGoesInWall": {
+    "description": "Tooltip line for a door or window object in the Objects panel."
+  },
+  "amazeObjectStaysPicture": "Placed as a picture: it can't be erased in parts",
+  "@amazeObjectStaysPicture": {
+    "description": "Tooltip line and badge for an object that stays one picture after placing, because its drawing can't be turned into strokes."
+  },
+  "amazeObjectLibraryOptions": "Library options",
+  "@amazeObjectLibraryOptions": {
+    "description": "Tooltip of the menu button in the Objects panel header."
+  },
+  "amazeObjectFilterCategory": "Category",
+  "@amazeObjectFilterCategory": {
+    "description": "Label of the category filter in the Objects panel."
+  },
+  "amazeObjectAllCategories": "All categories",
+  "@amazeObjectAllCategories": {
+    "description": "Category filter choice that shows every category."
+  },
+  "amazeObjectUncategorized": "Uncategorized",
+  "@amazeObjectUncategorized": {
+    "description": "Category filter choice for objects without a category."
+  },
+  "amazeObjectAllPacks": "All packs",
+  "@amazeObjectAllPacks": {
+    "description": "Pack filter choice that shows every pack."
+  },
+  "amazeObjectBundledPacks": "Bundled",
+  "@amazeObjectBundledPacks": {
+    "description": "Pack filter choice for the packs that come with Linewild, and the kind of such a pack in the pack info."
+  },
+  "amazeObjectInstalledPacks": "Installed",
+  "@amazeObjectInstalledPacks": {
+    "description": "Pack filter choice for the user's own and installed packs, and the kind of such a pack in the pack info."
+  },
+  "amazeObjectSort": "Sort",
+  "@amazeObjectSort": {
+    "description": "Tooltip of the sort menu in the Objects panel."
+  },
+  "amazeObjectSortAuthored": "Default order",
+  "@amazeObjectSortAuthored": {
+    "description": "Sort choice: the order of the pack."
+  },
+  "amazeObjectSortNameAscending": "Name A–Z",
+  "@amazeObjectSortNameAscending": {
+    "description": "Sort choice."
+  },
+  "amazeObjectSortNameDescending": "Name Z–A",
+  "@amazeObjectSortNameDescending": {
+    "description": "Sort choice."
+  },
+  "amazeObjectSortMostUsed": "Most used",
+  "@amazeObjectSortMostUsed": {
+    "description": "Sort choice: objects placed most often first."
+  },
+  "amazeObjectSortRecentlyUsed": "Recently used",
+  "@amazeObjectSortRecentlyUsed": {
+    "description": "Sort choice: objects placed most recently first."
+  },
+  "amazeObjectFavoritesOnly": "Favorites only",
+  "@amazeObjectFavoritesOnly": {
+    "description": "Filter chip that shows only favorite objects."
+  },
+  "amazeObjectResetFilters": "Reset filters",
+  "@amazeObjectResetFilters": {
+    "description": "Button that clears the search and every filter of the Objects panel."
+  },
+  "amazeObjectNoMatchesHint": "Try another word, or reset the filters.",
+  "@amazeObjectNoMatchesHint": {
+    "description": "Shown under 'No objects found' when a search or filter is set."
+  },
+  "amazeObjectNoFavorites": "No favorites yet. Tap the star on an object to add it.",
+  "@amazeObjectNoFavorites": {
+    "description": "Shown when only favorites are shown and there are none."
+  },
+  "amazeObjectRecent": "Recent",
+  "@amazeObjectRecent": {
+    "description": "Heading of the recently placed objects."
+  },
+  "amazeObjectFrequent": "Frequently used",
+  "@amazeObjectFrequent": {
+    "description": "Heading of the most placed objects."
+  },
+  "amazeObjectDensity": "Tile size",
+  "@amazeObjectDensity": {
+    "description": "Menu of the tile sizes of the Objects panel."
+  },
+  "amazeObjectDensityCompact": "Compact",
+  "@amazeObjectDensityCompact": {
+    "description": "Tile size."
+  },
+  "amazeObjectDensityStandard": "Standard",
+  "@amazeObjectDensityStandard": {
+    "description": "Tile size."
+  },
+  "amazeObjectDensityLarge": "Large",
+  "@amazeObjectDensityLarge": {
+    "description": "Tile size."
+  },
+  "amazeObjectUnits": "Units",
+  "@amazeObjectUnits": {
+    "description": "Menu of the units for object sizes."
+  },
+  "amazeObjectUnitMillimeters": "Millimeters",
+  "@amazeObjectUnitMillimeters": {
+    "description": "Unit."
+  },
+  "amazeObjectUnitCentimeters": "Centimeters",
+  "@amazeObjectUnitCentimeters": {
+    "description": "Unit."
+  },
+  "amazeObjectUnitMeters": "Meters",
+  "@amazeObjectUnitMeters": {
+    "description": "Unit."
+  },
+  "amazeObjectUnitInches": "Inches",
+  "@amazeObjectUnitInches": {
+    "description": "Unit."
+  },
+  "amazeObjectUnitFeetInches": "Feet and inches",
+  "@amazeObjectUnitFeetInches": {
+    "description": "Unit."
+  },
+  "amazeObjectExpandAll": "Expand all",
+  "@amazeObjectExpandAll": {
+    "description": "Opens every pack and category of the Objects panel."
+  },
+  "amazeObjectCollapseAll": "Collapse all",
+  "@amazeObjectCollapseAll": {
+    "description": "Closes every pack of the Objects panel."
+  },
+  "amazeObjectHiddenPacks": "Hidden packs",
+  "@amazeObjectHiddenPacks": {
+    "description": "Menu item and dialog title listing the packs left out of the Objects panel."
+  },
+  "amazeObjectNoHiddenPacks": "No pack is hidden.",
+  "@amazeObjectNoHiddenPacks": {
+    "description": "Shown in the hidden packs dialog when none is hidden."
+  },
+  "amazeObjectAllPacksHidden": "Every pack is hidden.",
+  "@amazeObjectAllPacksHidden": {
+    "description": "Shown in the Objects panel when every pack is hidden."
+  },
+  "amazeObjectShowHiddenPacks": "Show hidden packs",
+  "@amazeObjectShowHiddenPacks": {
+    "description": "Button that opens the hidden packs dialog."
+  },
+  "amazeObjectHidePack": "Hide pack",
+  "@amazeObjectHidePack": {
+    "description": "Menu item that leaves a pack out of the Objects panel. Nothing is deleted."
+  },
+  "amazeObjectShowPack": "Show",
+  "@amazeObjectShowPack": {
+    "description": "Button that brings back a hidden pack."
+  },
+  "amazeObjectPackOptions": "Pack options",
+  "@amazeObjectPackOptions": {
+    "description": "Tooltip of the menu button of a pack."
+  },
+  "amazeObjectPackInfo": "Pack info",
+  "@amazeObjectPackInfo": {
+    "description": "Menu item and dialog title with the details of a pack."
+  },
+  "amazeObjectShowRecent": "Show Recent",
+  "@amazeObjectShowRecent": {
+    "description": "Menu item that shows or hides the Recent section."
+  },
+  "amazeObjectShowFrequent": "Show Frequently used",
+  "@amazeObjectShowFrequent": {
+    "description": "Menu item that shows or hides the Frequently used section."
+  },
+  "amazeObjectClearRecent": "Clear recent",
+  "@amazeObjectClearRecent": {
+    "description": "Menu item that empties the Recent section."
+  },
+  "amazeObjectClearRecentQuestion": "Clear the recent objects? Usage counts stay.",
+  "@amazeObjectClearRecentQuestion": {
+    "description": "Confirmation of 'Clear recent'."
+  },
+  "amazeObjectResetUsage": "Reset usage counts",
+  "@amazeObjectResetUsage": {
+    "description": "Menu item that sets every usage count back to zero."
+  },
+  "amazeObjectResetUsageQuestion": "Set every usage count back to zero? Recent objects stay.",
+  "@amazeObjectResetUsageQuestion": {
+    "description": "Confirmation of 'Reset usage counts'."
+  },
+  "amazeObjectClearFavorites": "Clear favorites",
+  "@amazeObjectClearFavorites": {
+    "description": "Menu item that removes every favorite object and pack."
+  },
+  "amazeObjectClearFavoritesQuestion": "Remove every favorite object and pack? The objects stay in their packs.",
+  "@amazeObjectClearFavoritesQuestion": {
+    "description": "Confirmation of 'Clear favorites'."
+  },
+  "amazeObjectResetPreferences": "Reset library preferences",
+  "@amazeObjectResetPreferences": {
+    "description": "Menu item that puts the display preferences of the Objects panel back to their defaults."
+  },
+  "amazeObjectResetPreferencesQuestion": "Put tile size, sort, units, hidden packs, collapsed packs and categories, and the Recent and Frequently used sections back to their defaults? Drawings, packs, objects, favorites and usage history don't change.",
+  "@amazeObjectResetPreferencesQuestion": {
+    "description": "Confirmation of 'Reset library preferences'."
+  },
+  "amazeObjectSaveFailed": "Couldn't save the change. Try again.",
+  "@amazeObjectSaveFailed": {
+    "description": "Shown when a change of the Objects panel could not be stored."
+  },
+  "amazeObjectInfo": "Object info",
+  "@amazeObjectInfo": {
+    "description": "Tooltip of the info button of an object, and its dialog title fallback."
+  },
+  "amazeObjectInfoCategory": "Category",
+  "@amazeObjectInfoCategory": {
+    "description": "Label in the object info."
+  },
+  "amazeObjectInfoDepth": "Depth",
+  "@amazeObjectInfoDepth": {
+    "description": "Label in the object info."
+  },
+  "amazeObjectInfoThickness": "Thickness",
+  "@amazeObjectInfoThickness": {
+    "description": "Label in the object info: the thickness of a wall."
+  },
+  "amazeObjectInfoMaterial": "Material",
+  "@amazeObjectInfoMaterial": {
+    "description": "Label in the object info."
+  },
+  "amazeObjectInfoEditing": "Editing",
+  "@amazeObjectInfoEditing": {
+    "description": "Label in the object info: what can be changed after placing."
+  },
+  "amazeObjectInfoPlacement": "Placement",
+  "@amazeObjectInfoPlacement": {
+    "description": "Label in the object info: how the object is placed."
+  },
+  "amazeObjectInfoFavorite": "Favorite",
+  "@amazeObjectInfoFavorite": {
+    "description": "Label in the object info."
+  },
+  "amazeObjectIsFavorite": "In favorites",
+  "@amazeObjectIsFavorite": {
+    "description": "Favorite status in the object info."
+  },
+  "amazeObjectIsNotFavorite": "Not in favorites",
+  "@amazeObjectIsNotFavorite": {
+    "description": "Favorite status in the object info."
+  },
+  "amazeObjectAddFavorite": "Add to favorites",
+  "@amazeObjectAddFavorite": {
+    "description": "Button in the object info."
+  },
+  "amazeObjectRemoveFavorite": "Remove from favorites",
+  "@amazeObjectRemoveFavorite": {
+    "description": "Button in the object info."
+  },
+  "amazeObjectEditableStrokes": "Placed as strokes you can erase and recolor",
+  "@amazeObjectEditableStrokes": {
+    "description": "Editing value in the object info."
+  },
+  "amazeObjectEditableElements": "Placed as elements you can select and change",
+  "@amazeObjectEditableElements": {
+    "description": "Editing value in the object info for objects that are not SVG artwork."
+  },
+  "amazeObjectEditableWall": "Placed as a wall that doors and windows snap into",
+  "@amazeObjectEditableWall": {
+    "description": "Editing value in the object info for walls."
+  },
+  "amazeObjectKindFurniture": "Furniture",
+  "@amazeObjectKindFurniture": {
+    "description": "Object type."
+  },
+  "amazeObjectKindWall": "Wall",
+  "@amazeObjectKindWall": {
+    "description": "Object type."
+  },
+  "amazeObjectKindDoor": "Door",
+  "@amazeObjectKindDoor": {
+    "description": "Object type."
+  },
+  "amazeObjectKindWindow": "Window",
+  "@amazeObjectKindWindow": {
+    "description": "Object type."
+  },
+  "amazeObjectKindArtwork": "Editable artwork",
+  "@amazeObjectKindArtwork": {
+    "description": "Object type: drawing placed as strokes."
+  },
+  "amazeObjectKindPicture": "Picture",
+  "@amazeObjectKindPicture": {
+    "description": "Object type: drawing placed as one picture."
+  },
+  "amazeObjectKindComponent": "Component",
+  "@amazeObjectKindComponent": {
+    "description": "Object type: any other saved component."
+  },
+  "amazeObjectPreviewReset": "Reset view",
+  "@amazeObjectPreviewReset": {
+    "description": "Button that resets the zoom of the object preview."
+  },
+  "amazeObjectPreviewBackground": "Switch background",
+  "@amazeObjectPreviewBackground": {
+    "description": "Button that switches the object preview between a light and a dark background."
+  },
+  "amazeObjectPackCredits": "Credits",
+  "@amazeObjectPackCredits": {
+    "description": "Label in the pack info for the pack's author text, shown as written."
+  },
+  "amazeObjectPackObjects": "Objects",
+  "@amazeObjectPackObjects": {
+    "description": "Label in the pack info: number of objects."
+  },
+  "amazeObjectPackCategories": "Categories",
+  "@amazeObjectPackCategories": {
+    "description": "Label in the pack info: number of categories."
+  },
+  "amazeObjectMatchCount": "{count, plural, =1{1 object} other{{count} objects}}",
+  "@amazeObjectMatchCount": {
+    "description": "Number of objects that match the search and filters.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "amazeLengthMillimeters": "{value} mm",
+  "@amazeLengthMillimeters": {
+    "description": "A length in millimeters.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "amazeLengthCentimeters": "{value} cm",
+  "@amazeLengthCentimeters": {
+    "description": "A length in centimeters.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "amazeLengthMeters": "{value} m",
+  "@amazeLengthMeters": {
+    "description": "A length in meters.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "amazeLengthInches": "{value} in",
+  "@amazeLengthInches": {
+    "description": "A length in inches.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "amazeLengthFeetInches": "{feet} ft {inches} in",
+  "@amazeLengthFeetInches": {
+    "description": "A length in feet and inches.",
+    "placeholders": {"feet": {"type": "String"}, "inches": {"type": "String"}}
+  },
+  "amazeObjectCategoryCount": "{shown} of {total}",
+  "@amazeObjectCategoryCount": {
+    "description": "Objects shown of all in a category while filtering.",
+    "placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}
+  },
   "amazeToolType": "Type",
   "amazeSnapHaptics": "Buzz on snap",
   "amazeSnapHapticsDescription": "A light buzz when a shape, ruler or selection snaps to an angle or point.",
